@@ -31,6 +31,15 @@ export function OnboardingProvider({ seen: initial, hasSearches, news = null, ch
     return () => clearTimeout(t);
   }, [initial]);
 
+  // a Nina (chat) pede para abrir um guia ou o formulário de nova busca
+  useEffect(() => {
+    const guide = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (id) { setHelp(false); setActive(id as GuideId); } };
+    const create = () => setCreate(true);
+    window.addEventListener("namadi:guide", guide);
+    window.addEventListener("namadi:new-search", create);
+    return () => { window.removeEventListener("namadi:guide", guide); window.removeEventListener("namadi:new-search", create); };
+  }, []);
+
   // quem volta (já viu as boas-vindas) e ainda não viu a novidade mais recente: abre o slider de novidades
   useEffect(() => {
     if (!news || !initial.includes("welcome") || initial.includes(newsSeenKey(news.id))) return;

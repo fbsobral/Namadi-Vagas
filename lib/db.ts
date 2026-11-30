@@ -248,6 +248,13 @@ CREATE TABLE IF NOT EXISTS ai_jobs (
 );
 CREATE INDEX IF NOT EXISTS idx_ai_jobs_user ON ai_jobs(user_id, created_at DESC);
 
+-- conversa com a Nina (assistente): uma por pessoa, só o que aparece na tela (texto, cartões de vaga, atalhos)
+CREATE TABLE IF NOT EXISTS assistant_threads (
+  user_id TEXT PRIMARY KEY,
+  items TEXT NOT NULL DEFAULT '[]',
+  updated_at BIGINT NOT NULL
+);
+
 -- novidades da plataforma: rascunho -> publicado (slider no painel) -> e-mail para todos
 CREATE TABLE IF NOT EXISTS announcements (
   id TEXT PRIMARY KEY,
@@ -1183,3 +1190,15 @@ export async function newsOptOuts() {
 
 export const setNewsEmail = (userId: string, on: boolean) =>
   run("INSERT INTO user_prefs (user_id, news_email) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET news_email = EXCLUDED.news_email", userId, on ? 1 : 0);
+
+/* ---------- Nina (assistente) ---------- */
+
+export async function getThread<T>(userId: string): Promise<T[]> {
+  const r = await get<{ items: string }>("SELECT items FROM assistant_threads WHERE user_id = ?", userId);
+  try { return r ? (JSON.parse(r.items) as T[]) : []; } catch { return []; }
+}
+
+export const saveThread = (userId: string, items: unknown[]) =>
+  run("INSERT INTO assistant_threads (user_id, items, updated_at) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET items = EXCLUDED.items, updated_at = EXCLUDED.updated_at", userId, JSON.stringify(items.slice(-60)), Date.now());
+
+export const clearThread = (userId: string) => run("DELETE FROM assistant_threads WHERE user_id = ?", userId);

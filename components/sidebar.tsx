@@ -7,6 +7,7 @@ import { Logo } from "./logo";
 import { SearchDialog } from "./search-dialog";
 import { useGuides } from "./guide";
 import { LinkedinIcon } from "./linkedin-icon";
+import { NinaAvatar } from "./assistant";
 import { guideState } from "@/lib/onboarding";
 import { freqLabel } from "@/lib/sources";
 import type { Search } from "@/lib/types";
@@ -40,6 +41,19 @@ export function Sidebar({ searches, counts, currentId, filter, view = "list", ro
       <div className="flex items-center justify-between px-5 pt-6 pb-5">
         <Link href="/dashboard"><Logo /></Link>
         <button className="lg:hidden" onClick={() => setMobile(false)} aria-label="Fechar menu"><X className="size-5" /></button>
+      </div>
+
+      {/* a Nina junta tudo: atalho no topo do menu */}
+      <div className="px-3 pb-4">
+        <button type="button" onClick={() => { setMobile(false); window.dispatchEvent(new CustomEvent("namadi:assistant")); }}
+          className="group flex w-full items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2.5 text-left shadow-card transition hover:border-accent/40">
+          <NinaAvatar size={32} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">Pergunte à Nina</span>
+            <span className="block truncate text-xs text-ink-3">vagas, currículo, LinkedIn…</span>
+          </span>
+          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink-3 lg:inline">⌘K</kbd>
+        </button>
       </div>
 
       {/* menu em seções: o app deixou de ser só vagas */}

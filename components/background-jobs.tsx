@@ -66,7 +66,7 @@ export function BackgroundJobs({ children }: { children: React.ReactNode }) {
     <JobsContext.Provider value={ctx}>
       {children}
       {jobs.length > 0 && (
-        <div className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-[35] flex flex-col items-center gap-2 px-3 pt-2 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:items-end sm:px-0" aria-live="polite">
+        <div className="pb-safe pointer-events-none fixed inset-x-0 bottom-16 z-[35] flex flex-col items-center gap-2 px-3 pt-2 sm:inset-x-auto sm:right-5 sm:bottom-24 sm:items-end sm:px-0" aria-live="polite">
           {jobs.map((j) => {
             const k = KIND[j.kind] ?? KIND.resume;
             return (

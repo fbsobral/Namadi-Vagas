@@ -4,6 +4,34 @@ import type { NewsSlide } from "./news-shared";
 
 export const NEWS_DRAFTS: { id: string; title: string; summary: string; slides: NewsSlide[] }[] = [
   {
+    id: "2026-11-nina",
+    title: "Conheça a Nina, sua estrategista de carreira",
+    summary: "Agora dá para usar o Namadi conversando: a Nina conhece suas buscas, vagas, currículos e seu LinkedIn, e resolve as coisas por você.",
+    slides: [
+      {
+        title: "Pergunte qualquer coisa",
+        body: "“Quais vagas têm mais a ver comigo?”, “o que falta no meu currículo para Head de Produto?”, “como estão minhas candidaturas?”. A Nina olha seus dados e responde com estratégia, não com texto genérico.",
+        bullets: ["Mostra as vagas como cartões clicáveis", "Sugere o próximo passo ao final de cada resposta"],
+        visual: null,
+        cta: null,
+      },
+      {
+        title: "Peça e ela faz",
+        body: "Criar uma busca, favoritar, mover no Kanban, checar a compatibilidade, escrever a carta de apresentação, trocar o currículo de uma busca ou te levar para a tela certa.",
+        bullets: ["Atalho Ctrl/⌘ K em qualquer tela", "A conversa continua quando você troca de tela"],
+        visual: "kanbanMove",
+        cta: null,
+      },
+      {
+        title: "Fale em vez de digitar",
+        body: "Toque no microfone e fale: o próprio navegador transcreve. Você revisa o texto e envia.",
+        bullets: [],
+        visual: null,
+        cta: { label: "Abrir o painel", href: "/dashboard" },
+      },
+    ],
+  },
+  {
     id: "2026-11-perfil-e-compatibilidade",
     title: "Seu perfil profissional chegou ao Namadi",
     summary: "O Namadi deixou de ser só um radar de vagas: agora ele também cuida do seu currículo, do seu LinkedIn e mostra o quanto cada vaga combina com você.",

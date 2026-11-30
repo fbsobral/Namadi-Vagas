@@ -79,6 +79,10 @@ Só para administradores. Há dois jeitos de tornar alguém admin: no **Clerk**,
 - **Consumo** registrado a cada chamada (tabela `ai_usage`: chamadas, erros, tokens por dia, recurso e modelo) com custo estimado pelo preço de tabela (hoje, 7 e 30 dias). A fatura real fica no Claude Console.
 - As variáveis `AI_MODEL_*` e `*_DAILY_LIMIT` continuam valendo como **padrão** enquanto nada for salvo no painel.
 
+## Nina, a assistente (chat)
+
+Em todas as telas do painel há a **Nina** (botão flutuante, item no topo do menu ou Ctrl/⌘ K): um chat com acesso a tudo o que o app faz, por meio de ferramentas que reaproveitam as mesmas ações e permissões da interface — panorama, listar e filtrar vagas, ler uma vaga, mostrar vagas como cartões, favoritar, mover no Kanban, checar compatibilidade, análise completa, carta de apresentação, ler currículos e o LinkedIn, trocar o currículo de uma busca, criar/rodar/pausar buscas, abrir telas e guias, e ver novidades. Responde em streaming (`/api/assistant`, NDJSON), lembra a conversa por pessoa (tabela `assistant_threads`) e sabe em que tela a pessoa está. O microfone usa o reconhecimento de voz do próprio navegador (pt-BR; aparece só onde há suporte). Modelo, liga/desliga e limite diário de mensagens ficam no Admin · IA (recurso "Nina"; padrão `AI_MODEL_ASSISTANT`/`ASSISTANT_DAILY_LIMIT`).
+
 ## Admin · Novidades (`/admin/novidades`)
 
 Rascunhos de novidades ficam só no admin (os escritos junto com o código, em `lib/news-drafts.ts`, entram como **rascunho**). O admin edita título, abertura e slides (texto, tópicos, mini-tela e botão para uma tela do app), pode **pré-visualizar** o slider e **enviar um e-mail de teste para si**. Ao **publicar**, quem já passou pelas boas-vindas vê o slider de novidades uma vez ao entrar no painel (dá para reabrir em "Novidades" no menu). O **e-mail para todos** é um passo separado: vai uma única vez por novidade, em segundo plano, para o e-mail principal verificado de cada conta no Clerk, menos quem clicou em "Não quero receber novidades" (link assinado em cada e-mail, com `List-Unsubscribe`). O intervalo entre e-mails é `NEWS_SEND_GAP_MS` (padrão 600 ms).

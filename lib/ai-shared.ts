@@ -11,6 +11,7 @@ export type AiModel = (typeof AI_MODELS)[number]["id"];
 const env = (k: string) => (typeof process !== "undefined" ? process.env[k] : undefined);
 
 export const AI_FEATURES = [
+  { key: "assistant", label: "Nina (assistente do app)", where: "Chat em todas as telas do painel", when: "A cada mensagem enviada para a Nina (pode consultar e agir em vários módulos)", model: () => (env("AI_MODEL_ASSISTANT") || "claude-opus-5-5") as AiModel, daily: () => Number(env("ASSISTANT_DAILY_LIMIT") || 80) },
   { key: "cv_fill", label: "Preencher busca com o currículo", where: "Editor de busca", when: "Quando a pessoa envia o currículo ao criar uma busca", model: () => (env("AI_MODEL_CV") || "claude-sonnet-5-5") as AiModel, daily: () => Number(env("CV_DAILY_LIMIT") || 10) },
   { key: "resume", label: "Análise de currículo", where: "Currículo", when: "Ao enviar o currículo e ao tocar em Reanalisar", model: () => (env("AI_MODEL_RESUME") || "claude-opus-5-5") as AiModel, daily: () => Number(env("RESUME_DAILY_LIMIT") || 8) },
   { key: "linkedin", label: "Análise do perfil do LinkedIn", where: "Perfil do LinkedIn", when: "Ao enviar o perfil (PDF ou texto) e ao tocar em Reanalisar", model: () => (env("AI_MODEL_RESUME") || "claude-opus-5-5") as AiModel, daily: () => 6 },
