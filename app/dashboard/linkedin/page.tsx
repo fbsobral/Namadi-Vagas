@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { getUserId, getViewer, isAdminViewer } from "@/lib/auth";
 import { aiFlags } from "@/lib/ai-config";
-import { getKv, getLinkedin, getSeenGuides, jobCounts, listCvs, listSearches } from "@/lib/db";
+import { getKv, getLinkedin, getSeenGuides, latestPublished, jobCounts, listCvs, listSearches } from "@/lib/db";
 import { isFresh } from "@/lib/format";
 import { Sidebar } from "@/components/sidebar";
 import { OnboardingProvider } from "@/components/onboarding";
@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function LinkedinPage() {
   const userId = await getUserId();
   if (!userId) redirect("/sign-in");
+  const news = await latestPublished().catch(() => null); // novidade publicada mais recente (slider de quem volta)
   const [searches, counts, viewer, seenGuides, beat, profile, cvs, flags] = await Promise.all([
     listSearches(userId), jobCounts(userId), getViewer(), getSeenGuides(userId), getKv("scheduler_heartbeat"), getLinkedin(userId), listCvs(userId), aiFlags(),
   ]);
@@ -25,7 +26,7 @@ export default async function LinkedinPage() {
   return (
     <AiFlagsProvider flags={flags}>
     <BackgroundJobs>
-      <OnboardingProvider seen={seenGuides} hasSearches={searches.length > 0}>
+      <OnboardingProvider news={news} seen={seenGuides} hasSearches={searches.length > 0}>
         <div className="relative z-10 flex min-h-dvh flex-col lg:flex-row">
           <Sidebar searches={searches} counts={counts} currentId={null} filter="all" view="li" robotOnline={isFresh(beat?.updated_at, 3 * 60_000)} isAdmin={isAdminViewer(viewer)}>
             <UserButton />

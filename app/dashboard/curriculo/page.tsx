@@ -4,7 +4,7 @@ import { getUserId, getViewer, isAdminViewer } from "@/lib/auth";
 import { aiFlags } from "@/lib/ai-config";
 import { AiFlagsProvider } from "@/components/ai-flags";
 import { BackgroundJobs } from "@/components/background-jobs";
-import { getAutoFit, getKv, getSeenGuides, jobCounts, listCvs, listJobsForFit, listSearches, searchCvMap } from "@/lib/db";
+import { getAutoFit, getKv, getSeenGuides, latestPublished, jobCounts, listCvs, listJobsForFit, listSearches, searchCvMap } from "@/lib/db";
 import { fitQuota } from "@/lib/resume-service";
 import { isFresh } from "@/lib/format";
 import { Sidebar } from "@/components/sidebar";
@@ -17,6 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function CurriculoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const userId = await getUserId();
   if (!userId) redirect("/sign-in");
+  const news = await latestPublished().catch(() => null); // novidade publicada mais recente (slider de quem volta)
   const sp = await searchParams;
   const [searches, counts, viewer, seenGuides, beat, cvs, quota, flags, autoFit, chosen] = await Promise.all([
     listSearches(userId), jobCounts(userId), getViewer(), getSeenGuides(userId), getKv("scheduler_heartbeat"), listCvs(userId), fitQuota(userId), aiFlags(), getAutoFit(userId), searchCvMap(userId),
@@ -31,7 +32,7 @@ export default async function CurriculoPage({ searchParams }: { searchParams: Pr
   return (
     <AiFlagsProvider flags={flags}>
     <BackgroundJobs>
-    <OnboardingProvider seen={seenGuides} hasSearches={searches.length > 0}>
+    <OnboardingProvider news={news} seen={seenGuides} hasSearches={searches.length > 0}>
       <div className="relative z-10 flex min-h-dvh flex-col lg:flex-row">
         <Sidebar searches={searches} counts={counts} currentId={null} filter="all" view="cv" robotOnline={isFresh(beat?.updated_at, 3 * 60_000)} isAdmin={isAdminViewer(viewer)}>
           <UserButton />

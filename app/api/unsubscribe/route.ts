@@ -1,4 +1,4 @@
-import { disableMemberNotify, disableNotify } from "@/lib/db";
+import { disableMemberNotify, disableNotify, setNewsEmail } from "@/lib/db";
 import { verifyUnsub } from "@/lib/unsub";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +16,12 @@ async function handle(req: Request) {
   const s = u.searchParams.get("s") ?? "";
   const m = u.searchParams.get("m") ?? ""; // convidado
   const t = u.searchParams.get("t") ?? "";
+  const n = u.searchParams.get("n") ?? ""; // e-mails de novidades da plataforma
+  if (n) {
+    if (!t || !verifyUnsub(`n:${n}`, t)) return page("Link inválido", "Este link para parar de receber e-mails não é válido ou expirou.", 400);
+    await setNewsEmail(n, false);
+    return page("Pronto, sem mais novidades", "Você não receberá mais e-mails de novidades do Namadi. Os resumos de vagas das suas buscas continuam iguais.");
+  }
   const valid = !!t && (m ? verifyUnsub(`m:${m}`, t) : !!s && verifyUnsub(s, t));
   if (!valid) return page("Link inválido", "Este link para parar de receber e-mails não é válido ou expirou.", 400);
   if (m) await disableMemberNotify(m);

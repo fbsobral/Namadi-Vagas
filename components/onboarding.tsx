@@ -1,20 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { markGuideSeen, resetGuides } from "@/app/actions";
+import { markGuideSeen, markNewsSeen, resetGuides } from "@/app/actions";
+import { newsSeenKey, type Announcement } from "@/lib/news-shared";
 import { seenKey, type GuideId } from "@/lib/onboarding";
-import { GuideContext, GuideSheet, HelpCenter, type GuideCtx } from "./guide";
+import { GuideContext, GuideSheet, HelpCenter, StepSheet, type GuideCtx } from "./guide";
 import { SearchDialog } from "./search-dialog";
 
 /**
  * Guarda quais guias a pessoa já viu (vem do servidor, então vale em qualquer aparelho),
  * abre o tour de boas-vindas na primeira visita e controla os guias de cada módulo.
  */
-export function OnboardingProvider({ seen: initial, hasSearches, children }: { seen: string[]; hasSearches: boolean; children: React.ReactNode }) {
+export function OnboardingProvider({ seen: initial, hasSearches, news = null, children }: { seen: string[]; hasSearches: boolean; news?: Announcement | null; children: React.ReactNode }) {
   const [seen, setSeen] = useState(() => new Set(initial));
   const [active, setActive] = useState<GuideId | null>(null);
   const [help, setHelp] = useState(false);
   const [create, setCreate] = useState(false);
+  const [newsOpen, setNewsOpen] = useState(false);
 
   const markSeen = useCallback((id: GuideId) => {
     const key = seenKey(id); // guarda a versão vista: quando o guia ganhar novidades, volta a aparecer
@@ -29,6 +31,21 @@ export function OnboardingProvider({ seen: initial, hasSearches, children }: { s
     return () => clearTimeout(t);
   }, [initial]);
 
+  // quem volta (já viu as boas-vindas) e ainda não viu a novidade mais recente: abre o slider de novidades
+  useEffect(() => {
+    if (!news || !initial.includes("welcome") || initial.includes(newsSeenKey(news.id))) return;
+    const t = setTimeout(() => setNewsOpen(true), 600);
+    return () => clearTimeout(t);
+  }, [initial, news]);
+
+  const closeNews = useCallback(() => {
+    setNewsOpen(false);
+    if (!news) return;
+    const key = newsSeenKey(news.id);
+    setSeen((s) => (s.has(key) ? s : new Set(s).add(key)));
+    markNewsSeen(news.id).catch(() => {});
+  }, [news]);
+
   const close = useCallback(() => {
     if (active) markSeen(active);
     setActive(null);
@@ -41,7 +58,9 @@ export function OnboardingProvider({ seen: initial, hasSearches, children }: { s
     dismiss: markSeen,
     openHelp: () => setHelp(true),
     reset: () => { setSeen(new Set()); resetGuides().catch(() => {}); },
-  }), [seen, active, markSeen]);
+    news: news ? { id: news.id, title: news.title } : null,
+    openNews: () => { setHelp(false); setNewsOpen(true); },
+  }), [seen, active, markSeen, news]);
 
   return (
     <GuideContext.Provider value={ctx}>
@@ -53,6 +72,10 @@ export function OnboardingProvider({ seen: initial, hasSearches, children }: { s
       {active && (
         <GuideSheet key={active} id={active} onClose={close}
           finalAction={active === "welcome" && !hasSearches ? { label: "Criar minha primeira busca", run: () => { close(); setCreate(true); } } : null} />
+      )}
+      {newsOpen && news && !active && (
+        <StepSheet kicker="Novidades" onClose={closeNews} lastLabel="Bora usar"
+          steps={[{ visual: "newBadge", title: news.title, body: news.summary, bullets: news.slides.map((sl) => sl.title) }, ...news.slides]} />
       )}
       <SearchDialog open={create} onClose={() => setCreate(false)} />
     </GuideContext.Provider>

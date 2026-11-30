@@ -645,3 +645,112 @@ export async function deleteLinkedinAction() {
   await q.deleteLinkedin(await uid());
   refresh();
 }
+
+/* ---------- novidades da plataforma (admin publica; todos veem o slider) ---------- */
+
+const NewsSlideSchema = () => import("zod").then(({ z }) => z.object({
+  title: z.string().trim().min(1, "Todo slide precisa de título.").max(90),
+  body: z.string().trim().min(1, "Todo slide precisa de texto.").max(500),
+  bullets: z.array(z.string().trim().min(1).max(140)).max(5),
+  visual: z.string().nullable(),
+  cta: z.object({ label: z.string().trim().min(1).max(40), href: z.string() }).nullable(),
+}));
+
+async function cleanNews(input: unknown) {
+  const { z } = await import("zod");
+  const { isNewsLink } = await import("@/lib/news-shared");
+  const { VISUAL_KEYS } = await import("@/lib/onboarding");
+  const r = z.object({
+    title: z.string().trim().min(1, "Dê um título.").max(90),
+    summary: z.string().trim().min(1, "Escreva a abertura.").max(400),
+    slides: z.array(await NewsSlideSchema()).min(1, "Pelo menos um slide.").max(8),
+  }).safeParse(input);
+  if (!r.success) throw new Error(r.error.issues[0]?.message ?? "Dados inválidos.");
+  return {
+    ...r.data,
+    slides: r.data.slides.map((s) => ({
+      ...s,
+      visual: s.visual && (VISUAL_KEYS as readonly string[]).includes(s.visual) ? (s.visual as import("@/lib/onboarding").VisualKey) : null,
+      cta: s.cta && isNewsLink(s.cta.href) ? s.cta : null,
+    })),
+  };
+}
+
+export async function saveNewsAction(id: string | null, input: unknown) {
+  await requireAdmin();
+  const data = await cleanNews(input);
+  if (id) {
+    const a = await q.getAnnouncement(id);
+    if (!a) throw new Error("Novidade não encontrada.");
+    if (a.email_status !== "idle") throw new Error("Esta novidade já foi enviada por e-mail; crie outra para mudar o texto.");
+    await q.saveAnnouncement(id, data);
+  } else {
+    id = `n-${randomUUID().slice(0, 8)}`;
+    await q.createAnnouncement(id, data);
+  }
+  revalidatePath("/admin/novidades");
+  return id;
+}
+
+export async function setNewsStatusAction(id: string, status: "draft" | "published" | "archived") {
+  await requireAdmin();
+  if (!["draft", "published", "archived"].includes(status)) throw new Error("Status inválido.");
+  const a = await q.getAnnouncement(id);
+  if (!a) throw new Error("Novidade não encontrada.");
+  if (a.email_status === "sending") throw new Error("Espere o envio dos e-mails terminar.");
+  await q.setAnnouncementStatus(id, status);
+  revalidatePath("/admin/novidades");
+  revalidatePath("/dashboard", "layout");
+}
+
+/** Quantas pessoas receberiam o e-mail agora (para a confirmação antes de enviar). */
+export async function newsRecipientCountAction() {
+  await requireAdmin();
+  const { newsRecipients } = await import("@/lib/news");
+  return (await newsRecipients()).length;
+}
+
+export async function newsTestEmailAction(id: string) {
+  const v = await requireAdmin();
+  if (!mailConfigured()) throw new Error("Envio de e-mail não configurado (RESEND_API_KEY e MAIL_FROM).");
+  if (!v.email) throw new Error("Sua conta não tem e-mail verificado.");
+  const a = await q.getAnnouncement(id);
+  if (!a) throw new Error("Novidade não encontrada.");
+  const { sendNewsTest } = await import("@/lib/news");
+  await sendNewsTest(a, { userId: v.userId, email: v.email, firstName: v.firstName });
+  return v.email;
+}
+
+/** Dispara o e-mail para todo mundo em segundo plano. Só uma vez por novidade, e só depois de publicada. */
+export async function newsSendAllAction(id: string) {
+  await requireAdmin();
+  if (!mailConfigured()) throw new Error("Envio de e-mail não configurado (RESEND_API_KEY e MAIL_FROM).");
+  const a = await q.getAnnouncement(id);
+  if (!a) throw new Error("Novidade não encontrada.");
+  if (a.status !== "published") throw new Error("Publique a novidade antes de enviar por e-mail.");
+  const { newsRecipients, sendNewsToAll } = await import("@/lib/news");
+  const list = await newsRecipients();
+  if (!(await q.claimAnnouncementEmail(id, list.length))) throw new Error("O e-mail desta novidade já foi enviado (ou está sendo).");
+  after(() => sendNewsToAll(a, list).catch(async (e) => { console.error("[novidades] envio interrompido:", e); await q.finishAnnouncementEmail(id, "error"); }));
+  revalidatePath("/admin/novidades");
+  return list.length;
+}
+
+export async function newsStatusAction(id: string) {
+  await requireAdmin();
+  return q.getAnnouncement(id);
+}
+
+/** A pessoa viu o slider desta novidade (não mostra de novo). */
+export async function markNewsSeen(id: string) {
+  const userId = await uid();
+  const { isNewsSeenKey, newsSeenKey } = await import("@/lib/news-shared");
+  const key = newsSeenKey(id);
+  if (!isNewsSeenKey(key)) return;
+  await q.addSeenGuide(userId, key);
+}
+
+export async function setNewsEmailAction(on: boolean) {
+  const userId = await uid();
+  await q.setNewsEmail(userId, !!on);
+}

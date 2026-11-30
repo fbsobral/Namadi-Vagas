@@ -6,7 +6,7 @@ import { AiFlagsProvider } from "@/components/ai-flags";
 import { BackgroundJobs } from "@/components/background-jobs";
 import { UserButton } from "@clerk/nextjs";
 import { AlertTriangle, Columns3, LayoutList, Radar as RadarIcon, Star } from "lucide-react";
-import { type FitFilter, boardCounts, filteredCount, getJob, getJobFit, getKv, getSeenGuides, listCvs, searchCvMap, pendingInvitesFor, jobCounts, listContacts, listJobs, listRuns, listSearches, type JobFilter } from "@/lib/db";
+import { type FitFilter, boardCounts, filteredCount, getJob, getJobFit, getKv, getSeenGuides, latestPublished, listCvs, searchCvMap, pendingInvitesFor, jobCounts, listContacts, listJobs, listRuns, listSearches, type JobFilter } from "@/lib/db";
 import { isDemoMode } from "@/lib/serp";
 import { freqLabel, sourceLabel } from "@/lib/sources";
 import { includeTerms, parseSpec, specToBoolean } from "@/lib/query";
@@ -30,6 +30,7 @@ export const dynamic = "force-dynamic";
 export default async function Dashboard({ searchParams }: PageProps<"/dashboard">) {
   const userId = await getUserId();
   if (!userId) redirect("/sign-in");
+  const news = await latestPublished().catch(() => null); // novidade publicada mais recente (slider de quem volta)
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : null);
 
@@ -89,7 +90,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
   return (
     <AiFlagsProvider flags={flags}>
     <BackgroundJobs>
-    <OnboardingProvider seen={seenGuides} hasSearches={searches.length > 0}>
+    <OnboardingProvider news={news} seen={seenGuides} hasSearches={searches.length > 0}>
     <div className="relative z-10 flex min-h-dvh flex-col lg:flex-row">
       <AutoRefresh active={anyRunning} />
       <Sidebar searches={searches} counts={counts} currentId={current?.id ?? null} filter={filter} view={view} robotOnline={isFresh(beat?.updated_at, 3 * 60_000)} isAdmin={isAdminViewer(viewer)}>

@@ -6,6 +6,7 @@ import { isMemberRole, type MemberRole, type Role } from "./roles";
 import type { Contact, Job, Search } from "./types";
 import type { JobFit, JobFitRow, Resume, ResumeAnalysis } from "./resume-shared";
 import type { LinkedinAnalysis, LinkedinProfile } from "./linkedin-shared";
+import type { Announcement, NewsSlide } from "./news-shared";
 import { randomUUID as uuid } from "node:crypto";
 
 // BIGINT (timestamps em ms) e COUNT() voltam como número em vez de string.
@@ -247,11 +248,29 @@ CREATE TABLE IF NOT EXISTS ai_jobs (
 );
 CREATE INDEX IF NOT EXISTS idx_ai_jobs_user ON ai_jobs(user_id, created_at DESC);
 
+-- novidades da plataforma: rascunho -> publicado (slider no painel) -> e-mail para todos
+CREATE TABLE IF NOT EXISTS announcements (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  slides TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'draft',
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL,
+  published_at BIGINT,
+  email_status TEXT NOT NULL DEFAULT 'idle',
+  email_total INTEGER NOT NULL DEFAULT 0,
+  email_sent INTEGER NOT NULL DEFAULT 0,
+  email_failed INTEGER NOT NULL DEFAULT 0,
+  emailed_at BIGINT
+);
+
 -- preferências da pessoa
 CREATE TABLE IF NOT EXISTS user_prefs (
   user_id TEXT PRIMARY KEY,
   auto_fit INTEGER NOT NULL DEFAULT 1
 );
+ALTER TABLE user_prefs ADD COLUMN IF NOT EXISTS news_email INTEGER NOT NULL DEFAULT 1;
 
 -- empresas classificadas por IA (modelo de negócio, setor, porte), para os segmentos das buscas; uma vez por empresa
 CREATE TABLE IF NOT EXISTS companies (
@@ -1103,3 +1122,64 @@ export async function activeAiJobs(userId: string) {
 }
 
 export const ackAiJob = (userId: string, id: string) => run("UPDATE ai_jobs SET seen = 1 WHERE id = ? AND user_id = ? AND status <> 'pending'", id, userId);
+
+/* ---------- novidades da plataforma ---------- */
+
+type AnnRow = Omit<Announcement, "slides"> & { slides: string };
+const toAnn = (r: AnnRow): Announcement => ({ ...r, slides: JSON.parse(r.slides) as NewsSlide[], created_at: Number(r.created_at), updated_at: Number(r.updated_at), published_at: r.published_at == null ? null : Number(r.published_at), emailed_at: r.emailed_at == null ? null : Number(r.emailed_at) });
+
+/** Rascunhos escritos no código (lib/news-drafts.ts) entram uma única vez; se o admin arquivar, não voltam. */
+export async function seedAnnouncements(drafts: { id: string; title: string; summary: string; slides: NewsSlide[] }[]) {
+  for (const d of drafts) {
+    await run(
+      "INSERT INTO announcements (id, title, summary, slides, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'draft', ?, ?) ON CONFLICT (id) DO NOTHING",
+      d.id, d.title, d.summary, JSON.stringify(d.slides), Date.now(), Date.now(),
+    );
+  }
+}
+
+export const listAnnouncements = async () =>
+  (await all<AnnRow>("SELECT * FROM announcements WHERE status <> 'archived' ORDER BY COALESCE(published_at, created_at) DESC")).map(toAnn);
+
+export const getAnnouncement = async (id: string) => {
+  const r = await get<AnnRow>("SELECT * FROM announcements WHERE id = ?", id);
+  return r ? toAnn(r) : null;
+};
+
+/** A novidade publicada mais recente (a que o slider mostra). */
+export const latestPublished = async () => {
+  const r = await get<AnnRow>("SELECT * FROM announcements WHERE status = 'published' ORDER BY published_at DESC LIMIT 1");
+  return r ? toAnn(r) : null;
+};
+
+export const saveAnnouncement = (id: string, a: { title: string; summary: string; slides: NewsSlide[] }) =>
+  run("UPDATE announcements SET title = ?, summary = ?, slides = ?, updated_at = ? WHERE id = ?", a.title, a.summary, JSON.stringify(a.slides), Date.now(), id);
+
+export async function createAnnouncement(id: string, a: { title: string; summary: string; slides: NewsSlide[] }) {
+  await run("INSERT INTO announcements (id, title, summary, slides, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'draft', ?, ?)", id, a.title, a.summary, JSON.stringify(a.slides), Date.now(), Date.now());
+}
+
+export const setAnnouncementStatus = (id: string, status: Announcement["status"]) =>
+  status === "published"
+    ? run("UPDATE announcements SET status = 'published', published_at = COALESCE(published_at, ?), updated_at = ? WHERE id = ?", Date.now(), Date.now(), id)
+    : run("UPDATE announcements SET status = ?, updated_at = ? WHERE id = ?", status, Date.now(), id);
+
+/** Trava atômica do envio: só começa se ninguém começou (evita disparar duas vezes). */
+export async function claimAnnouncementEmail(id: string, total: number) {
+  const r = await run("UPDATE announcements SET email_status = 'sending', email_total = ?, email_sent = 0, email_failed = 0 WHERE id = ? AND status = 'published' AND email_status IN ('idle', 'error')", total, id);
+  return (r.rowCount ?? 0) > 0;
+}
+
+export const bumpAnnouncementEmail = (id: string, ok: boolean) =>
+  run(ok ? "UPDATE announcements SET email_sent = email_sent + 1 WHERE id = ?" : "UPDATE announcements SET email_failed = email_failed + 1 WHERE id = ?", id);
+
+export const finishAnnouncementEmail = (id: string, status: "sent" | "error") =>
+  run("UPDATE announcements SET email_status = ?, emailed_at = ? WHERE id = ?", status, Date.now(), id);
+
+/** Quem pediu para não receber e-mails de novidades. */
+export async function newsOptOuts() {
+  return new Set((await all<{ user_id: string }>("SELECT user_id FROM user_prefs WHERE news_email = 0")).map((r) => r.user_id));
+}
+
+export const setNewsEmail = (userId: string, on: boolean) =>
+  run("INSERT INTO user_prefs (user_id, news_email) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET news_email = EXCLUDED.news_email", userId, on ? 1 : 0);

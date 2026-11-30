@@ -23,6 +23,10 @@ export default async function AdminPage() {
       <header className="pt-safe sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
           <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 text-sm text-ink-2 hover:text-ink"><ArrowLeft className="size-4" /> Painel</Link>
+          <nav className="flex gap-1 text-sm sm:ml-2">
+            <span className="rounded-full bg-ink px-3 py-1.5 text-bg">IA</span>
+            <Link href="/admin/novidades" className="rounded-full px-3 py-1.5 text-ink-3 hover:text-ink">Novidades</Link>
+          </nav>
           <span className="ml-auto"><Logo size={24} /></span>
         </div>
       </header>

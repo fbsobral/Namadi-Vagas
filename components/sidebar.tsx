@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Plus, Star, Layers, X, Columns3, CircleHelp, FileText, Settings2 } from "lucide-react";
+import { Menu, Plus, Star, Layers, X, Columns3, CircleHelp, FileText, Settings2, Gift, Megaphone } from "lucide-react";
 import { Logo } from "./logo";
 import { SearchDialog } from "./search-dialog";
 import { useGuides } from "./guide";
@@ -80,6 +80,17 @@ export function Sidebar({ searches, counts, currentId, filter, view = "list", ro
         )}
       </div>
 
+      {guides?.news && (
+        <div className="px-3">
+          <button type="button" onClick={() => { setMobile(false); guides.openNews(); }}
+            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-2 transition hover:bg-surface/60 hover:text-ink">
+            <Gift className="size-4" />
+            <span className="flex-1 text-left">Novidades</span>
+            {!guides.seen.has(`news:${guides.news.id}`) && <span className="size-2 rounded-full bg-accent" aria-label="nova" />}
+          </button>
+        </div>
+      )}
+
       {guides && (
         <div className="px-3 pb-2">
           <button type="button" onClick={() => { setMobile(false); guides.openHelp(); }}
@@ -95,6 +106,9 @@ export function Sidebar({ searches, counts, currentId, filter, view = "list", ro
         <div className="px-3 pb-2">
           <Link href="/admin" onClick={() => setMobile(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-2 transition hover:bg-surface/60 hover:text-ink">
             <Settings2 className="size-4" /> <span className="flex-1">Admin · IA</span>
+          </Link>
+          <Link href="/admin/novidades" onClick={() => setMobile(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-2 transition hover:bg-surface/60 hover:text-ink">
+            <Megaphone className="size-4" /> <span className="flex-1">Admin · Novidades</span>
           </Link>
         </div>
       )}

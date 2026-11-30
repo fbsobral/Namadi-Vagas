@@ -4,11 +4,10 @@
 
 export type GuideId = "welcome" | "search" | "list" | "job" | "board" | "share" | "shared" | "resume" | "linkedin";
 
-export type VisualKey =
-  | "radar" | "searchForm" | "robot" | "favContacts" | "kanban" | "emailShare" | "phone" | "cv" | "groups" | "exclude" | "sources"
-  | "emailPreview" | "tabs" | "newBadge" | "toolbar" | "jobDetail" | "contactGroups" | "message" | "kanbanMove" | "boardFilter"
-  | "invite" | "members" | "owner" | "sharedBanner" | "notifySelect" | "leave"
-  | "resumeScore" | "resumeChat" | "resumeFit" | "resumeLetter" | "resumeRefine" | "fitBulk" | "segments" | "listSort" | "cvTabs" | "linkedinScore" | "linkedinHeadline";
+export const VISUAL_KEYS = [
+  "radar", "searchForm", "robot", "favContacts", "kanban", "emailShare", "phone", "cv", "groups", "exclude", "sources", "emailPreview", "tabs", "newBadge", "toolbar", "jobDetail", "contactGroups", "message", "kanbanMove", "boardFilter", "invite", "members", "owner", "sharedBanner", "notifySelect", "leave", "resumeScore", "resumeChat", "resumeFit", "resumeLetter", "resumeRefine", "fitBulk", "segments", "listSort", "cvTabs", "linkedinScore", "linkedinHeadline",
+] as const;
+export type VisualKey = (typeof VISUAL_KEYS)[number];
 
 export type GuideStep = {
   icon: IconKey;

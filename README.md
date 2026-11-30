@@ -79,6 +79,10 @@ Só para administradores. Há dois jeitos de tornar alguém admin: no **Clerk**,
 - **Consumo** registrado a cada chamada (tabela `ai_usage`: chamadas, erros, tokens por dia, recurso e modelo) com custo estimado pelo preço de tabela (hoje, 7 e 30 dias). A fatura real fica no Claude Console.
 - As variáveis `AI_MODEL_*` e `*_DAILY_LIMIT` continuam valendo como **padrão** enquanto nada for salvo no painel.
 
+## Admin · Novidades (`/admin/novidades`)
+
+Rascunhos de novidades ficam só no admin (os escritos junto com o código, em `lib/news-drafts.ts`, entram como **rascunho**). O admin edita título, abertura e slides (texto, tópicos, mini-tela e botão para uma tela do app), pode **pré-visualizar** o slider e **enviar um e-mail de teste para si**. Ao **publicar**, quem já passou pelas boas-vindas vê o slider de novidades uma vez ao entrar no painel (dá para reabrir em "Novidades" no menu). O **e-mail para todos** é um passo separado: vai uma única vez por novidade, em segundo plano, para o e-mail principal verificado de cada conta no Clerk, menos quem clicou em "Não quero receber novidades" (link assinado em cada e-mail, com `List-Unsubscribe`). O intervalo entre e-mails é `NEWS_SEND_GAP_MS` (padrão 600 ms).
+
 ## Preencher a busca com o CV
 No formulário da busca, **Preencher com meu currículo** (PDF, DOCX ou TXT, até 5 MB): o Claude (`claude-sonnet-5-5`, saída estruturada validada) lê o CV e sugere nome, grupos de palavras (cargos em português e inglês, senioridade), exclusões, local e até 2 variações que o CV sustente. Tudo fica editável e nada é criado até você confirmar. **O CV não é guardado**: é lido na hora e descartado. Requer `ANTHROPIC_API_KEY`; limite diário por usuário em `CV_DAILY_LIMIT` (padrão 10).
 

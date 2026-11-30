@@ -6,8 +6,9 @@ import {
   ArrowRightLeft, BookOpen, Building2, FileText, Bot, Check, ChevronLeft, ChevronRight, CircleCheck, CircleHelp, Clock, Columns3, Copy, Eye, Funnel,
   LayoutList, Lightbulb, LogOut, Mail, Radar, RotateCcw, Search, Share2, Smartphone, Sparkles, Star, Users, X,
 } from "lucide-react";
+import Link from "next/link";
 import { GuideVisual } from "./guide-visuals";
-import { GUIDES, MODULE_GUIDES, guideState, type GuideId, type IconKey } from "@/lib/onboarding";
+import { GUIDES, MODULE_GUIDES, guideState, type GuideId, type IconKey, type VisualKey } from "@/lib/onboarding";
 
 export const ICONS: Record<IconKey, React.ComponentType<{ className?: string }>> = {
   radar: Radar, search: Search, bot: Bot, star: Star, users: Users, kanban: Columns3, mail: Mail, share: Share2, sparkles: Sparkles,
@@ -25,6 +26,9 @@ export type GuideCtx = {
   reset: () => void;
   /** guia aberto agora (para os avisos de módulo não disputarem a tela com ele) */
   active: GuideId | null;
+  /** novidade publicada mais recente (reabrir pelo menu) */
+  news: { id: string; title: string } | null;
+  openNews: () => void;
 };
 
 export const GuideContext = createContext<GuideCtx | null>(null);
@@ -108,6 +112,20 @@ export function GuideSheet({ id, onClose, finalAction }: {
   finalAction?: { label: string; run: () => void } | null;
 }) {
   const guide = GUIDES[id];
+  return <StepSheet kicker={id === "welcome" ? "Boas-vindas" : `Guia · ${guide.label}`} steps={guide.steps} onClose={onClose} finalAction={finalAction} />;
+}
+
+export type SheetStep = { visual: VisualKey | null; title: string; body: string; bullets?: string[]; mobile?: string; cta?: { label: string; href: string } | null };
+
+/** Folha de passos (guias e novidades): deslizar, setas do teclado, barra de progresso. */
+export function StepSheet({ kicker, steps, onClose, finalAction, lastLabel = "Entendi" }: {
+  kicker: string;
+  steps: SheetStep[];
+  onClose: () => void;
+  finalAction?: { label: string; run: () => void } | null;
+  lastLabel?: string;
+}) {
+  const guide = { steps };
   const [i, setI] = useState(0);
   const step = guide.steps[i];
   const last = i === guide.steps.length - 1;
@@ -143,7 +161,7 @@ export function GuideSheet({ id, onClose, finalAction }: {
         className="flex flex-1 flex-col"
       >
         <div className="flex items-center gap-3 px-5 pt-4 sm:px-7 sm:pt-6">
-          <p className="min-w-0 flex-1 truncate text-xs font-medium tracking-wider text-accent uppercase">{id === "welcome" ? "Boas-vindas" : `Guia · ${guide.label}`}</p>
+          <p className="min-w-0 flex-1 truncate text-xs font-medium tracking-wider text-accent uppercase">{kicker}</p>
           <button type="button" onClick={onClose} aria-label="Fechar guia" className="-mr-2 grid size-10 place-items-center rounded-full text-ink-3 transition hover:bg-surface-2 hover:text-ink"><X className="size-5" /></button>
         </div>
 
@@ -156,7 +174,7 @@ export function GuideSheet({ id, onClose, finalAction }: {
         </div>
 
         <div key={i} className="anim-rise flex-1 px-5 pt-5 pb-2 sm:px-7 sm:pt-6" aria-live="polite">
-          <div className="mb-5 sm:mb-6"><GuideVisual name={step.visual} /></div>
+          {step.visual && <div className="mb-5 sm:mb-6"><GuideVisual name={step.visual} /></div>}
           <h2 id={titleId} className="font-display text-[2rem] leading-[1.05] sm:text-4xl">{step.title}</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{step.body}</p>
           {step.bullets && (
@@ -165,6 +183,9 @@ export function GuideSheet({ id, onClose, finalAction }: {
                 <li key={b} className="flex gap-2.5 text-sm text-ink-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{b}</li>
               ))}
             </ul>
+          )}
+          {step.cta && (
+            <Link href={step.cta.href} onClick={onClose} className="mt-4 inline-flex min-h-10 items-center gap-1 rounded-full border border-line px-4 text-sm font-medium text-ink transition hover:bg-surface-2">{step.cta.label} <ChevronRight className="size-4" /></Link>
           )}
           {step.mobile && (
             <p className="mt-4 flex gap-2.5 rounded-2xl bg-surface-2 px-3.5 py-3 text-sm text-ink-2 sm:hidden"><Smartphone className="mt-0.5 size-4 shrink-0 text-accent" />{step.mobile}</p>
@@ -180,7 +201,7 @@ export function GuideSheet({ id, onClose, finalAction }: {
           <span className="ml-auto font-mono text-xs text-ink-3">{i + 1}/{guide.steps.length}</span>
           <button ref={primary} type="button" onClick={next}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-5 text-sm font-medium text-accent-ink transition outline-none hover:opacity-90 focus-visible:ring-4 focus-visible:ring-accent/30 sm:px-6">
-            {last ? (finalAction?.label ?? "Entendi") : <>Próximo <ChevronRight className="size-4" /></>}
+            {last ? (finalAction?.label ?? lastLabel) : <>Próximo <ChevronRight className="size-4" /></>}
           </button>
         </div>
       </div>
