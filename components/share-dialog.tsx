@@ -71,7 +71,7 @@ export function ShareDialog({ searchId, searchName, onClose }: { searchId: strin
         <p className="text-xs font-medium tracking-wider text-accent uppercase">Compartilhar</p>
         <h2 className="font-display mt-1 pr-20 text-3xl sm:text-4xl">{searchName}</h2>
         <ModuleTip id="share" className="mt-4" />
-        <p className="mt-3 text-sm text-ink-2">Quem aceitar vê as vagas que o robô encontrar e <strong className="font-medium text-ink">recebe as vagas novas por e-mail</strong> (cada pessoa pode desligar). Favoritas e Kanban continuam individuais.</p>
+        <p className="mt-3 text-sm text-ink-2">Quem aceitar vê as vagas que o robô encontrar e <strong className="font-medium text-ink">recebe as vagas novas por e-mail</strong> (cada pessoa pode desligar). Candidaturas continuam individuais.</p>
 
         {failed ? (
           <p className="mt-6 rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent">{failed}</p>

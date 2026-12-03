@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Namadi Vagas",
     short_name: "Namadi",
-    description: "Buscas de vagas salvas, um robô que vigia por você e os contatos certos quando você favorita.",
+    description: "Buscas de vagas salvas, um robô que vigia por você e os contatos certos quando você quer uma vaga.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

@@ -267,7 +267,7 @@ const V: Record<VisualKey, () => React.ReactNode> = {
       <Screen>
         <p className="font-display text-lg leading-tight">Todas as vagas</p>
         <div className="mt-1.5 mb-2 flex gap-2.5 border-b border-line text-[10.5px]">
-          {["Todas", "Novas", "Favoritas", "Filtradas"].map((t, i) => <span key={t} className={`-mb-px pb-1 ${i === 1 ? "border-b-2 border-accent font-medium" : "text-ink-3"}`}>{t}</span>)}
+          {["Todas", "Novas", "Candidaturas", "Filtradas"].map((t, i) => <span key={t} className={`-mb-px pb-1 ${i === 1 ? "border-b-2 border-accent font-medium" : "text-ink-3"}`}>{t}</span>)}
         </div>
         <div className="space-y-1.5">
           <JobRow t="Product Designer Sênior" c="Nubank · LinkedIn" a="NU" col="#A855F7" nova delay={0.2} />
@@ -299,7 +299,7 @@ const V: Record<VisualKey, () => React.ReactNode> = {
         <p className="font-display text-lg leading-tight">Product Design</p>
         <p className="text-[9.5px] text-ink-3">robô ativo · a cada 6 horas</p>
         <div className="mt-2 flex flex-wrap gap-1">
-          <Btn primary><RefreshCw className="size-3" /> Rodar agora</Btn>
+          <Btn primary><RefreshCw className="size-3" /> Procurar agora</Btn>
           {[[Pause, "Pausar"], [Pencil, "Editar"], [Share2, "Compartilhar"]].map(([I, l], k) => {
             const Icon = I as typeof Pause;
             return <Btn key={l as string} className="anim-pop" style={d(0.15 + k * 0.12)}><Icon className="size-3" /> {l as string}</Btn>;
@@ -319,7 +319,7 @@ const V: Record<VisualKey, () => React.ReactNode> = {
       <Screen>
         <div className="flex items-center gap-2"><Av t="NU" c="#A855F7" s={32} /><div className="min-w-0"><p className="font-display truncate text-lg leading-tight">Product Designer Sênior</p><p className="flex items-center gap-1 text-[9.5px] text-ink-2"><strong className="font-medium text-ink">Nubank</strong><MapPin className="size-2.5" />Remoto</p></div></div>
         <p className="mt-2 text-[10px] leading-relaxed text-ink-2">Buscamos <mark className="rounded bg-accent-soft px-0.5 text-accent">Product Designer</mark> com experiência <mark className="rounded bg-accent-soft px-0.5 text-accent">sênior</mark> em produtos digitais, pesquisa e design system…</p>
-        <div className="mt-2 flex gap-1"><Btn primary>Abrir vaga <ArrowUpRight className="size-3" /></Btn><Btn><Star className="size-3" /> Favoritar</Btn></div>
+        <div className="mt-2 flex flex-wrap gap-1"><Btn primary>Abrir vaga <ArrowUpRight className="size-3" /></Btn><Btn><Star className="size-3" /> Quero me candidatar</Btn></div>
       </Screen>
     </Frame>
   ),
@@ -399,7 +399,7 @@ const V: Record<VisualKey, () => React.ReactNode> = {
             {(stars as boolean[]).map((s, j) => (
               <div key={j} className="mb-1 flex items-center gap-1 rounded-lg border border-line bg-bg/70 p-1"><Av t={j ? "QU" : "NU"} c={j ? "#2F6BFF" : "#A855F7"} s={18} /><span className="flex-1 truncate text-[9px]">{j ? "Design Lead" : "Product Designer"}</span><Star className={`size-3 ${s ? "fill-accent text-accent" : "text-ink-3"}`} /></div>
             ))}
-            <p className="text-[8.5px] text-ink-3">Kanban próprio</p>
+            <p className="text-[8.5px] text-ink-3">Candidaturas próprias</p>
           </Screen>
         ))}
       </div>
@@ -510,7 +510,7 @@ const V: Record<VisualKey, () => React.ReactNode> = {
         <div className="flex items-center justify-center gap-3">
           <ScoreRing value={96} size={60} suffix="%" />
           <div className="text-left">
-            <span className="inline-flex items-center gap-1 rounded-full bg-ok px-2 py-0.5 text-[8.5px] font-bold tracking-wide text-white uppercase"><Star className="size-2.5 fill-current" /> Top match</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-ok px-2 py-0.5 text-[8.5px] font-bold tracking-wide text-white uppercase"><Star className="size-2.5 fill-current" /> Combina muito</span>
             <p className="mt-1 text-[10px] text-ink-2">Product Designer Sênior · Nubank</p>
           </div>
         </div>
@@ -586,7 +586,7 @@ const V: Record<VisualKey, () => React.ReactNode> = {
       <Screen className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-1">
           <span className="rounded-full bg-ink px-2 py-0.5 text-[9.5px] text-bg">Mais compatíveis</span>
-          <span className="rounded-full border border-ok/50 bg-ok-soft px-2 py-0.5 text-[9.5px] font-medium text-ok">Top match (85+)</span>
+          <span className="rounded-full border border-ok/50 bg-ok-soft px-2 py-0.5 text-[9.5px] font-medium text-ok">Combina muito (85+)</span>
         </div>
         {[["Head of Growth Marketing", "Nubank", 96], ["Growth Lead", "Stone", 88]].map(([t, c, v], k) => (
           <div key={t as string} className="anim-pop rounded-xl border border-line bg-bg/70 p-2" style={d(0.2 + k * 0.15)}>
@@ -612,7 +612,7 @@ const V: Record<VisualKey, () => React.ReactNode> = {
         </div>
         <Screen className="!p-2.5" style={d(0.4)}>
           <p className="font-display text-base leading-tight">Busca · Product</p>
-          <div className="mt-1.5 flex flex-wrap gap-1"><Btn primary><RefreshCw className="size-3" /> Rodar agora</Btn><Btn className="g-press !border-accent !text-accent"><FileText className="size-3" /> Currículo: Product <ChevronDown className="size-2.5" /></Btn></div>
+          <div className="mt-1.5 flex flex-wrap gap-1"><Btn primary><RefreshCw className="size-3" /> Procurar agora</Btn><Btn className="g-press !border-accent !text-accent"><FileText className="size-3" /> Currículo: Product <ChevronDown className="size-2.5" /></Btn></div>
           <p className="mt-1.5 text-[9px] text-ink-3">as notas desta busca usam o currículo “Product”</p>
         </Screen>
       </div>

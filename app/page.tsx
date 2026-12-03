@@ -19,7 +19,7 @@ export default async function Home() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-5">
           <Link href="/" aria-label="Namadi Vagas, início"><Logo /></Link>
           <nav aria-label="Seções" className="hidden items-center gap-1 text-sm text-ink-2 md:flex">
-            {[["#como", "Como funciona"], ["#recursos", "Recursos"], ["#curriculo", "Currículo"], ["#kanban", "Kanban"], ["#perguntas", "Perguntas"]].map(([h, l]) => (
+            {[["#como", "Como funciona"], ["#recursos", "Recursos"], ["#curriculo", "Currículo"], ["#kanban", "Candidaturas"], ["#perguntas", "Perguntas"]].map(([h, l]) => (
               <a key={h} href={h} className="rounded-full px-3.5 py-2 transition hover:bg-surface-2 hover:text-ink">{l}</a>
             ))}
           </nav>
@@ -40,7 +40,7 @@ export default async function Home() {
             A vaga certa <em className="text-accent">te encontra</em>, e as pessoas certas também.
           </h1>
           <p className="anim-rise mx-auto mt-6 max-w-xl text-base text-ink-2 sm:mt-7 sm:text-lg" style={{ animationDelay: ".12s" }}>
-            Monte suas buscas, escolha a frequência e receba só o que é novo. Favoritou? Você ganha contatos no LinkedIn, a % de compatibilidade com o seu currículo e um Kanban para acompanhar cada candidatura.
+            Monte suas buscas, escolha a frequência e receba só o que é novo. Gostou de uma vaga? Toque em “Quero me candidatar” e ganhe contatos no LinkedIn, a % de compatibilidade com o seu currículo e um passo a passo até a candidatura feita.
           </p>
           <div id="topo-cta" className="anim-rise mt-8 flex flex-col items-stretch justify-center gap-3 sm:mt-9 sm:flex-row sm:items-center" style={{ animationDelay: ".18s" }}>
             <Link href={cta.href} className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-4 font-medium text-accent-ink shadow-pop transition hover:-translate-y-0.5 hover:shadow-lg sm:py-3.5">
@@ -66,7 +66,7 @@ export default async function Home() {
               { i: Search, t: "Diga o que procura", d: "Cargos combinados com E/OU, local, fontes, o que excluir e até o tipo de empresa: B2B ou B2C, setor e porte." },
               { i: Bot, t: "O robô vigia por você", d: "Na frequência que você escolher, ele lê LinkedIn, Gupy e o Google, descarta repetidas e marca como NOVA só o que é inédito." },
               { i: FileText, t: "Veja o quanto combina", d: "Tenha um currículo para cada cargo-alvo. Cada vaga nova já chega com a % de compatibilidade com o currículo daquela busca." },
-              { i: Star, t: "Favorite e avance", d: "Cada favorita ganha contatos no LinkedIn, carta de apresentação e um lugar no seu Kanban de candidaturas." },
+              { i: Star, t: "Escolha e se candidate", d: "Cada vaga que você quer ganha contatos no LinkedIn, carta de apresentação e um passo a passo em Minhas candidaturas." },
             ].map(({ i: Icon, t, d }, n) => (
               <li key={t} className="relative rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-7">
                 <div className="mb-8 flex items-center justify-between sm:mb-10">
@@ -100,7 +100,7 @@ export default async function Home() {
               <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-ok-soft px-3 py-1.5 text-xs font-medium text-ok"><ShieldCheck className="size-4" /> O currículo é lido e descartado</p>
             </Feature>
 
-            <Feature className="md:col-span-2" icon={RefreshCw} title="Na sua frequência" text="De 30 minutos a uma vez por semana, ou minutos personalizados. Quer agora? “Rodar agora”. Pause e retome quando quiser.">
+            <Feature className="md:col-span-2" icon={RefreshCw} title="Na sua frequência" text="De 30 minutos a uma vez por semana, ou minutos personalizados. Quer agora? “Procurar agora”. Pause e retome quando quiser.">
               <div className="mt-5 flex flex-wrap gap-1.5 text-xs">
                 {["30 min", "1 h", "6 h", "Diária", "Semanal"].map((f, i) => (
                   <span key={f} className={`rounded-lg border px-2.5 py-1 ${i === 2 ? "border-accent bg-accent-soft font-medium text-accent" : "border-line text-ink-2"}`}>{f}</span>
@@ -135,7 +135,7 @@ export default async function Home() {
               </div>
             </Feature>
 
-            <Feature className="md:col-span-3" icon={Share2} title="Busque em equipe" text="Compartilhe uma busca por e-mail e escolha o nível de cada pessoa: só ver, editar a busca ou também convidar. Favoritas, Kanban e e-mails continuam individuais. Convite não chegou? Reenvie com um toque.">
+            <Feature className="md:col-span-3" icon={Share2} title="Busque em equipe" text="Compartilhe uma busca por e-mail e escolha o nível de cada pessoa: só ver, editar a busca ou também convidar. Candidaturas e e-mails continuam individuais. Convite não chegou? Reenvie com um toque.">
               <ul className="mt-5 space-y-2">
                 {[["MA", "Marina", "#2F6BFF", "Pode editar", "Ativo"], ["RC", "Rafael", "#14A37F", "Pode ver", "Ativo"], ["CD", "camila@email.com", "#A855F7", "Pode gerenciar", "Pendente"]].map(([i, n, c, lvl, st]) => (
                   <li key={i} className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-line bg-bg/60 px-3 py-2">
@@ -164,9 +164,9 @@ export default async function Home() {
             <div>
               <p className="text-xs font-medium tracking-wider text-accent uppercase">No bolso</p>
               <h2 className="font-display mt-3 text-4xl leading-[1.02] sm:text-5xl">Feito para o <em className="text-accent">celular</em> também.</h2>
-              <p className="mt-4 text-ink-2">Menu lateral vira gaveta, formulários abrem como folha de baixo para cima e o Kanban desliza coluna por coluna. Adicione à tela de início e abra o radar como um app.</p>
+              <p className="mt-4 text-ink-2">Menu lateral vira gaveta, formulários abrem como folha de baixo para cima e as etapas das candidaturas deslizam coluna por coluna. Adicione à tela de início e abra o radar como um app.</p>
               <ul className="mt-6 space-y-2.5 text-sm text-ink-2">
-                {["Botões grandes, pensados para o dedo", "Guias rápidos em cada tela, com o botão “?”", "Mova cartões do Kanban pelo seletor, sem arrastar"].map((t) => (
+                {["Botões grandes, pensados para o dedo", "Guias rápidos em cada tela, com o botão “?”", "Mude a etapa da candidatura pelo seletor, sem arrastar"].map((t) => (
                   <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t}</li>
                 ))}
               </ul>
@@ -224,7 +224,7 @@ export default async function Home() {
           <a href="#como" className="hover:text-ink">Como funciona</a>
           <a href="#recursos" className="hover:text-ink">Recursos</a>
           <a href="#curriculo" className="hover:text-ink">Currículo</a>
-          <a href="#kanban" className="hover:text-ink">Kanban</a>
+          <a href="#kanban" className="hover:text-ink">Candidaturas</a>
           <a href="#perguntas" className="hover:text-ink">Perguntas</a>
           {!userId && <Link href="/sign-in" className="hover:text-ink">Entrar</Link>}
         </nav>
@@ -238,14 +238,14 @@ export default async function Home() {
 
 const FAQ: [string, string][] = [
   ["De onde vêm as vagas?", "LinkedIn e Gupy são lidos diretamente. O “Google aberto” alcança qualquer outro site com página de vaga, como páginas de carreira de empresas. Você escolhe as fontes em cada busca."],
-  ["Com que frequência o robô procura?", "Você escolhe por busca: a cada 30 minutos, 1, 3, 6 ou 12 horas, diária, semanal ou um número de minutos. Também dá para rodar na hora com “Rodar agora”."],
+  ["Com que frequência o robô procura?", "Você escolhe por busca: a cada 30 minutos, 1, 3, 6 ou 12 horas, diária, semanal ou um número de minutos. Também dá para procurar na hora com “Procurar agora”."],
   ["Vou receber vaga repetida?", "Não. O robô lembra o que já encontrou e só grava vagas inéditas, que aparecem com o selo NOVA até você abrir."],
-  ["Como funciona a parte dos contatos?", "Ao favoritar uma vaga, o robô procura perfis públicos do LinkedIn ligados à empresa e separa em recrutamento, liderança e pessoas do time, cada um com uma mensagem sugerida para copiar."],
+  ["Como funciona a parte dos contatos?", "Ao tocar em “Quero me candidatar” numa vaga, o robô procura perfis públicos do LinkedIn ligados à empresa e separa em recrutamento, liderança e pessoas do time, cada um com uma mensagem sugerida para copiar."],
   ["Meu currículo fica guardado?", "No “Preencher com meu currículo” da busca, não: o arquivo é lido na hora e descartado. Na área Currículo, você escolhe guardar o texto (nunca o arquivo) para aceitar sugestões e comparar com as vagas, e apaga tudo quando quiser."],
   ["Posso ter mais de um currículo?", "Sim, até 5, um para cada cargo-alvo. Você informa o cargo antes da análise, pode pedir para a IA adaptar um currículo existente para outro cargo e escolhe em cada busca qual currículo comparar com as vagas."],
   ["Dá para buscar só em empresas B2B, de um setor ou porte?", "Sim. Ao criar ou editar a busca, use “Segmentar empresas”: modelo de negócio, porte e setor. A IA classifica cada empresa uma vez, e as vagas fora do segmento vão para Filtradas, sem apagar nada."],
   ["Como funciona a nota do currículo?", "A IA avalia abrangência, estrutura, clareza, impacto e leitura por sistemas de triagem (ATS), dá uma nota de 0 a 100 e sugere melhorias seção por seção. Ela não inventa experiência: quando falta um dado, marca o lugar para você completar."],
-  ["Quem vê uma busca compartilhada?", "Só quem você convidar por e-mail e entrar com esse mesmo e-mail. Cada pessoa tem favoritas, Kanban e e-mails próprios. Ao convidar, você escolhe o nível: pode ver, pode editar ou pode gerenciar (também convida pessoas). Só quem criou pode excluir a busca."],
+  ["Quem vê uma busca compartilhada?", "Só quem você convidar por e-mail e entrar com esse mesmo e-mail. Cada pessoa tem suas candidaturas e e-mails próprios. Ao convidar, você escolhe o nível: pode ver, pode editar ou pode gerenciar (também convida pessoas). Só quem criou pode excluir a busca."],
   ["Vocês acessam meu LinkedIn?", "Não. Para as sugestões de perfil, você envia o PDF que o próprio LinkedIn gera (Mais › Salvar como PDF) ou cola o texto. Guardamos só o texto e você apaga quando quiser."],
   ["Dá para usar no celular?", "Sim. O painel foi pensado para telas pequenas e você pode adicioná-lo à tela de início para abrir como um app."],
 ];
@@ -309,7 +309,7 @@ function Preview() {
             <span className="shrink-0 rounded-full bg-ok-soft px-3 py-1 text-xs font-medium text-ok">● robô ativo</span>
           </div>
           <div className="mb-4 flex gap-1 border-b border-line text-xs font-medium sm:text-sm">
-            {["Todas", "Novas", "Favoritas", "Filtradas · 2"].map((t, i) => (
+            {["Todas", "Novas", "Candidaturas", "Filtradas · 2"].map((t, i) => (
               <span key={t} className={`-mb-px shrink-0 border-b-2 px-2.5 py-2 sm:px-3 ${i === 0 ? "border-accent text-ink" : "border-transparent text-ink-3"} ${i === 3 ? "hidden sm:inline" : ""}`}>{t}</span>
             ))}
           </div>
@@ -354,7 +354,7 @@ function PeopleSection() {
       <div className="grid items-center gap-10 md:grid-cols-[1fr_1.1fr] md:gap-14">
         <div>
           <p className="text-xs font-medium tracking-wider text-accent uppercase">Pessoas, não só vagas</p>
-          <h2 className="font-display mt-3 text-4xl leading-[1.02] sm:text-6xl">Favoritou? <em className="text-accent">Já sabe com quem falar.</em></h2>
+          <h2 className="font-display mt-3 text-4xl leading-[1.02] sm:text-6xl">Quer a vaga? <em className="text-accent">Já sabe com quem falar.</em></h2>
           <p className="mt-5 text-base text-ink-2 sm:text-lg">O robô procura perfis públicos do LinkedIn ligados à empresa, filtra homônimos e separa por papel. Cada contato vem com uma mensagem curta, adaptada à vaga, pronta para copiar.</p>
           <ul className="mt-6 space-y-2.5 text-sm text-ink-2">
             {["Descrição da vaga com seus termos destacados", "Link direto para o anúncio original", "“Buscar de novo” se a empresa ainda não tiver resultados"].map((t) => (
@@ -415,7 +415,7 @@ function Phone() {
             ))}
           </div>
           <div className="mx-3 mb-3 rounded-2xl border border-accent/30 bg-accent-soft/70 p-3">
-            <p className="text-[11px] font-semibold">Primeira vez no Kanban?</p>
+            <p className="text-[11px] font-semibold">Primeira vez por aqui?</p>
             <p className="mt-0.5 text-[10px] text-ink-2">Etapas, como mover as vagas e filtros.</p>
             <span className="mt-2 inline-flex rounded-full bg-ink px-2.5 py-1 text-[10px] font-medium text-bg">Ver como funciona</span>
           </div>
@@ -436,9 +436,9 @@ function KanbanSection() {
   return (
     <section id="kanban" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-24 sm:px-5 sm:pt-28">
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-xs font-medium tracking-wider text-accent uppercase">Kanban de candidaturas</p>
+        <p className="text-xs font-medium tracking-wider text-accent uppercase">Minhas candidaturas</p>
         <h2 className="font-display mt-3 text-4xl leading-[1.02] sm:text-6xl">Do radar à <em className="text-accent">candidatura feita</em>.</h2>
-        <p className="mt-5 text-base text-ink-2 sm:text-lg">Favoritou? A vaga cai no seu quadro. Arraste de &ldquo;A candidatar&rdquo; até &ldquo;Em processo&rdquo; (ou &ldquo;Encerradas&rdquo;), filtre por busca ou empresa e nunca mais perca o fio de onde você já se candidatou. No celular, um seletor em cada cartão faz o mesmo sem arrastar.</p>
+        <p className="mt-5 text-base text-ink-2 sm:text-lg">Tocou em “Quero me candidatar”? A vaga cai no seu quadro, com um passo a passo, e o app pergunta se você enviou quando volta do anúncio. Arraste de &ldquo;A candidatar&rdquo; até &ldquo;Em processo&rdquo; (ou &ldquo;Encerradas&rdquo;), filtre por busca ou empresa e nunca mais perca o fio de onde você já se candidatou. No celular, um seletor em cada cartão faz o mesmo sem arrastar.</p>
       </div>
 
       <div className="relative mt-12">
@@ -573,17 +573,17 @@ function ResumeSection() {
             <div>
               <span className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1 text-[11px] font-semibold tracking-wider text-accent uppercase">Em cada vaga</span>
               <h3 className="font-display mt-4 text-[2rem] leading-tight">Compatibilidade, currículo adaptado e carta</h3>
-              <p className="mt-3 text-ink-2">Cada vaga nova já chega com a % de compatibilidade no cartão. Ordene por “Mais compatíveis”, filtre por Top match ou verifique as antigas todas de uma vez. Abra a vaga para ver o que falta, copiar o resumo reescrito e gerar a carta.</p>
+              <p className="mt-3 text-ink-2">Cada vaga nova já chega com a % de compatibilidade no cartão. Ordene por “Mais compatíveis”, filtre por “Combina muito” ou verifique as antigas todas de uma vez. Abra a vaga para ver o que falta, copiar o resumo reescrito e gerar a carta.</p>
               <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
                 <span className="rounded-full bg-ink px-3 py-1.5 text-bg">Mais compatíveis</span>
-                <span className="rounded-full border border-ok/50 bg-ok-soft px-3 py-1.5 font-medium text-ok">Top match (85+)</span>
+                <span className="rounded-full border border-ok/50 bg-ok-soft px-3 py-1.5 font-medium text-ok">Combina muito (85+)</span>
                 <span className="rounded-full border border-line bg-surface px-3 py-1.5 text-ink-2">Verificar as que faltam</span>
               </div>
             </div>
             <div className="flex flex-col items-stretch gap-3 sm:flex-row">
               <div className="flex flex-1 flex-col items-center rounded-2xl border border-ok/40 bg-ok-soft/50 p-5 text-center">
                 <ScoreRing value={96} size={92} suffix="%" />
-                <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-ok px-3 py-1 text-[11px] font-bold tracking-wide text-white uppercase"><Star className="size-3 fill-current" /> Top match</span>
+                <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-ok px-3 py-1 text-[11px] font-bold tracking-wide text-white uppercase"><Star className="size-3 fill-current" /> Combina muito</span>
               </div>
               <div className="flex-1 rounded-2xl border border-line bg-bg/60 p-4">
                 <div className="flex flex-wrap gap-1.5">

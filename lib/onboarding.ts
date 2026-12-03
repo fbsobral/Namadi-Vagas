@@ -56,27 +56,27 @@ export const GUIDES: Record<GuideId, Guide> = {
         icon: "bot",
         visual: "robot",
         title: "2. O robô trabalha no seu ritmo",
-        body: "De 30 minutos a uma vez por semana. A cada rodada ele grava só vagas inéditas e marca como NOVA. Quer agora? Toque em “Rodar agora”.",
+        body: "De 30 minutos a uma vez por semana. A cada rodada ele grava só vagas inéditas e marca como NOVA. Quer agora? Toque em “Procurar agora”.",
         bullets: ["O selo “online” mostra que o robô está de pé", "O histórico mostra o resultado de cada rodada"],
       },
       {
         icon: "star",
         visual: "favContacts",
-        title: "3. Favoritou? Ganhou contatos",
-        body: "Ao tocar na estrela, o robô procura no LinkedIn recrutadores, lideranças e pessoas do time daquela empresa, com uma mensagem pronta para você copiar.",
+        title: "3. Quer a vaga? Ganhou contatos",
+        body: "Ao tocar em “Quero me candidatar”, o robô procura no LinkedIn recrutadores, lideranças e pessoas do time daquela empresa, com uma mensagem pronta para você copiar.",
       },
       {
         icon: "kanban",
         visual: "kanban",
-        title: "4. Acompanhe no Kanban",
-        body: "Toda favorita entra no quadro em “A candidatar”. Mova entre as etapas até “Em processo” e nunca mais perca o fio das candidaturas.",
+        title: "4. Acompanhe suas candidaturas",
+        body: "Toda vaga que você quer entra em Minhas candidaturas, em “A candidatar”. Mova entre as etapas até “Em processo” e nunca mais perca o fio das candidaturas.",
         mobile: "No celular, use o seletor “mover” de cada cartão em vez de arrastar.",
       },
       {
         icon: "mail",
         visual: "emailShare",
         title: "5. Receba por e-mail e divida a busca",
-        body: "Ligue o resumo a cada rodada ou diário às 8h. E compartilhe uma busca com quem também está procurando: cada pessoa tem suas favoritas e seu Kanban.",
+        body: "Ligue o resumo a cada rodada ou diário às 8h. E compartilhe uma busca com quem também está procurando: cada pessoa tem suas próprias candidaturas.",
       },
       {
         icon: "file",
@@ -148,7 +148,7 @@ export const GUIDES: Record<GuideId, Guide> = {
   list: {
     id: "list",
     label: "Lista de vagas",
-    summary: "Abas, vagas novas, compatibilidade, favoritas e ações da busca",
+    summary: "Abas, vagas novas, compatibilidade, candidaturas e ações da busca",
     icon: "list",
     version: 3,
     news: "Cada busca agora compara as vagas com o currículo que você escolher na barra da busca.",
@@ -158,14 +158,14 @@ export const GUIDES: Record<GuideId, Guide> = {
         visual: "tabs",
         title: "Suas vagas, organizadas",
         body: "“Todas as vagas” junta o que todas as buscas encontraram. Escolha uma busca no menu para ver só as dela.",
-        bullets: ["Novas: o que você ainda não abriu", "Favoritas: as que você marcou com ★", "Filtradas: barradas por exclusão ou segmento, com o motivo"],
+        bullets: ["Novas: o que você ainda não abriu", "Candidaturas: as que você marcou com “Quero me candidatar”", "Filtradas: barradas por exclusão ou segmento, com o motivo"],
         mobile: "No celular, as buscas ficam no menu (☰) no canto superior.",
       },
       {
         icon: "star",
         visual: "listSort",
         title: "Novo: o quanto cada vaga combina com você",
-        body: "Com o seu currículo na área Currículo, cada vaga ganha um anel com a % de compatibilidade. Ordene por “Mais compatíveis” ou filtre por Top match (85+), Boa ou mais (70+) ou Sem nota.",
+        body: "Com o seu currículo na área Currículo, cada vaga ganha um anel com a % de compatibilidade. Ordene por “Mais compatíveis” ou filtre por Combina muito (85+), Combina bem (70+) ou Sem nota.",
         bullets: ["Vagas novas já chegam com a nota", "A nota usa o currículo escolhido em “Currículo” na barra da busca", "As antigas você verifica na área Currículo, uma a uma ou todas de uma vez"],
       },
       {
@@ -177,14 +177,14 @@ export const GUIDES: Record<GuideId, Guide> = {
       {
         icon: "star",
         visual: "favContacts",
-        title: "A estrela faz mais do que salvar",
-        body: "Favoritar coloca a vaga no Kanban e dispara a busca de pessoas para conhecer na empresa. Toque no cartão para ver a descrição, os contatos e a análise com o seu currículo.",
+        title: "“Quero me candidatar” faz mais do que salvar",
+        body: "Coloca a vaga em Minhas candidaturas e dispara a busca de pessoas para conhecer na empresa. Toque no cartão para ver a descrição, os contatos e a análise com o seu currículo.",
       },
       {
         icon: "bot",
         visual: "toolbar",
         title: "Comandos da busca",
-        body: "Com uma busca aberta: Rodar agora, Pausar/Retomar, Editar, Compartilhar e Excluir (o que aparece depende do seu nível de acesso). Logo abaixo, o histórico mostra cada rodada do robô.",
+        body: "Com uma busca aberta: Procurar agora, Pausar/Retomar, Editar, Compartilhar e Excluir (o que aparece depende do seu nível de acesso). Logo abaixo, o histórico mostra cada rodada do robô.",
         bullets: ["Se uma rodada falhar, o robô tenta de novo em até 30 min", "Sem nada novo? Aumente a janela de tempo"],
         mobile: "No celular, deslize a barra de comandos para o lado para ver todos.",
       },
@@ -193,7 +193,7 @@ export const GUIDES: Record<GuideId, Guide> = {
   job: {
     id: "job",
     label: "Detalhes da vaga",
-    summary: "Descrição, análise com o seu currículo, carta, favoritar e contatos",
+    summary: "Descrição, passo a passo da candidatura, análise com o seu currículo, carta e contatos",
     icon: "users",
     version: 2,
     news: "Agora a vaga traz a análise completa com o seu currículo e gera carta de apresentação.",
@@ -220,8 +220,8 @@ export const GUIDES: Record<GuideId, Guide> = {
       {
         icon: "users",
         visual: "contactGroups",
-        title: "Favorite para destravar pessoas",
-        body: "Ao favoritar, o robô procura perfis públicos do LinkedIn ligados à empresa, separados em três grupos.",
+        title: "Quer a vaga? Veja com quem falar",
+        body: "Ao tocar em “Quero me candidatar”, o robô procura perfis públicos do LinkedIn ligados à empresa, separados em três grupos.",
         bullets: ["Recrutamento & People: quem abre a porta", "Liderança da área: quem decide", "Pessoas do time: quem conta como é por dentro"],
       },
       {
@@ -235,7 +235,7 @@ export const GUIDES: Record<GuideId, Guide> = {
   },
   board: {
     id: "board",
-    label: "Kanban de candidaturas",
+    label: "Minhas candidaturas",
     summary: "Etapas, como mover as vagas e filtros",
     icon: "kanban",
     steps: [
@@ -243,7 +243,7 @@ export const GUIDES: Record<GuideId, Guide> = {
         icon: "kanban",
         visual: "kanban",
         title: "Seu funil de candidaturas",
-        body: "Cada favorita vira um cartão. São 5 etapas: A candidatar, Candidatando, Candidatura feita, Em processo e Encerradas.",
+        body: "Cada vaga que você quer vira um cartão. São 5 etapas: A candidatar, Candidatando, Candidatura feita, Em processo e Encerradas.",
       },
       {
         icon: "move",
@@ -257,7 +257,7 @@ export const GUIDES: Record<GuideId, Guide> = {
         visual: "boardFilter",
         title: "Encontre rápido",
         body: "Filtre o quadro por busca ou digite parte do cargo ou da empresa. Toque no título do cartão para abrir os detalhes e os contatos.",
-        bullets: ["Etapas e favoritas são só suas, mesmo em busca compartilhada"],
+        bullets: ["Suas candidaturas são só suas, mesmo em busca compartilhada"],
       },
     ],
   },
@@ -279,7 +279,7 @@ export const GUIDES: Record<GuideId, Guide> = {
         icon: "users",
         visual: "members",
         title: "O que cada um vê",
-        body: "Quem aceita vê as vagas que o robô encontrar e recebe as novas por e-mail. Favoritas, Kanban e “visto” são individuais.",
+        body: "Quem aceita vê as vagas que o robô encontrar e recebe as novas por e-mail. Candidaturas e “visto” são individuais.",
       },
       {
         icon: "check",
@@ -395,8 +395,8 @@ export const GUIDES: Record<GuideId, Guide> = {
       {
         icon: "star",
         visual: "members",
-        title: "Suas favoritas, seu Kanban",
-        body: "Favorite, mova no Kanban e veja contatos à vontade: nada disso aparece para a outra pessoa.",
+        title: "Suas candidaturas são só suas",
+        body: "Escolha vagas, mova as etapas e veja contatos à vontade: nada disso aparece para a outra pessoa.",
       },
       {
         icon: "mail",

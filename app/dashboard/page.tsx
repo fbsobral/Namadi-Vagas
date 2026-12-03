@@ -143,7 +143,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
           <div className="mt-6 flex items-end justify-between gap-2 border-b border-line sm:mt-8">
             {view === "list" ? (
               <div className="-mb-px flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none] sm:gap-1 [&::-webkit-scrollbar]:hidden" role="tablist">
-                {([["all", "Todas"], ["new", "Novas"], ["fav", "Quero me candidatar"], ...(nFiltered > 0 || filter === "filtered" ? [["filtered", `Filtradas · ${nFiltered}`]] : [])] as [string, string][]).map(([k, l]) => (
+                {([["all", "Todas"], ["new", "Novas"], ["fav", "Candidaturas"], ...(nFiltered > 0 || filter === "filtered" ? [["filtered", `Filtradas · ${nFiltered}`]] : [])] as [string, string][]).map(([k, l]) => (
                   <Link key={k} href={base({ f: k === "all" ? null : k })} role="tab" aria-selected={filter === k}
                     className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-sm font-medium transition sm:px-4 ${filter === k ? "border-accent text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>{l}</Link>
                 ))}

@@ -68,7 +68,7 @@ function FitChip({ score, cvName }: { score: number; cvName: string | null }) {
       className={`inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-0.5 text-xs font-semibold ${top ? "border-ok/40 bg-ok-soft text-ok" : "border-line bg-surface"}`}
       style={top ? undefined : { color: scoreTone(score) }}>
       <ScoreRing value={score} size={22} stroke={3} hideValue label={`${score}% compatível`} />
-      {score}% compatível <span className="font-medium opacity-80">· {top ? "top match" : score >= 70 ? "boa" : score >= 50 ? "média" : "baixa"}</span>
+      {score}% compatível <span className="font-medium opacity-80">· {top ? "combina muito" : score >= 70 ? "boa" : score >= 50 ? "média" : "baixa"}</span>
       {cvName && <span className="hidden max-w-[120px] truncate font-normal text-ink-3 sm:inline">· {cvName}</span>}
     </span>
   );

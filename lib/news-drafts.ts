@@ -17,7 +17,7 @@ export const NEWS_DRAFTS: { id: string; title: string; summary: string; slides: 
       },
       {
         title: "Peça e ela faz",
-        body: "Criar uma busca, favoritar, mover no Kanban, checar a compatibilidade, escrever a carta de apresentação, trocar o currículo de uma busca ou te levar para a tela certa.",
+        body: "Criar uma busca, guardar uma vaga em Minhas candidaturas, mudar a etapa, checar a compatibilidade, escrever a carta de apresentação, trocar o currículo de uma busca ou te levar para a tela certa.",
         bullets: ["Atalho Ctrl/⌘ K em qualquer tela", "A conversa continua quando você troca de tela"],
         visual: "kanbanMove",
         cta: null,

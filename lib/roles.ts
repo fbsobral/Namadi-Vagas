@@ -5,7 +5,7 @@ export type MemberRole = "viewer" | "editor" | "admin";
 export type Role = MemberRole | "owner";
 
 export const ROLES: { key: MemberRole; label: string; short: string; hint: string }[] = [
-  { key: "viewer", label: "Pode ver", short: "Leitor", hint: "Vê as vagas e recebe os e-mails. Favoritas e Kanban são só dela." },
+  { key: "viewer", label: "Pode ver", short: "Leitor", hint: "Vê as vagas e recebe os e-mails. As candidaturas são só dela." },
   { key: "editor", label: "Pode editar", short: "Editor", hint: "Também edita a busca, roda agora, pausa e mantém vagas filtradas." },
   { key: "admin", label: "Pode gerenciar", short: "Gestor", hint: "Também convida pessoas, reenvia convites e muda o acesso de leitores e editores." },
 ];

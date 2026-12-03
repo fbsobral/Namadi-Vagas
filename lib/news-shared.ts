@@ -29,7 +29,7 @@ export type Announcement = {
 export const NEWS_LINKS = [
   { href: "/dashboard", label: "Todas as vagas" },
   { href: "/dashboard?o=fit", label: "Vagas por compatibilidade" },
-  { href: "/dashboard?v=board", label: "Candidaturas (Kanban)" },
+  { href: "/dashboard?v=board", label: "Minhas candidaturas" },
   { href: "/dashboard/curriculo", label: "Meus currículos" },
   { href: "/dashboard/linkedin", label: "Perfil do LinkedIn" },
 ] as const;
