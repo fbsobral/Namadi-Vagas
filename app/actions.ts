@@ -77,7 +77,7 @@ export async function createSearch(input: SearchInput) {
   await q.rateLimit("create", userId, 20, 3600_000, "Muitas buscas criadas em pouco tempo. Tente de novo em uma hora.");
   const data = sanitize(input);
   const email = data.notify_mode === "off" ? null : await getViewerEmail();
-  if (data.notify_mode !== "off" && !email) throw new Error("Seu e-mail principal não está verificado, então não dá para ligar o resumo por e-mail.");
+  if (!email) data.notify_mode = "off"; // sem e-mail verificado: cria a busca mesmo assim, sem aviso (não trava ninguém)
   await q.insertSearch({ id, user_id: userId, active: 1, color: PALETTE[count % PALETTE.length], notify_email: email, ...data });
   after(() => runSearch(id)); // já traz as primeiras vagas
   refresh();

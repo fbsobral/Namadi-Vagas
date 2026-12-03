@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Check, Clock, MapPin, X } from "lucide-react";
+import { Check, ChevronDown, Clock, Mail, MapPin, SlidersHorizontal, X } from "lucide-react";
 import { createSearch, editSearch, type SearchInput } from "@/app/actions";
 import { buildGoogleQuery, FREQUENCIES, RECENCY, SOURCES } from "@/lib/sources";
 import { emptySpec, hasTerms, parseSpec, specToBoolean, specToQuery } from "@/lib/query";
-import { QueryBuilder } from "./query-builder";
+import { ChipInput, QueryBuilder } from "./query-builder";
 import { EmailSettings } from "./email-settings";
 import { CvFill } from "./cv-fill";
 import { useAiFlags } from "./ai-flags";
@@ -31,6 +31,10 @@ function DialogBody({ onClose, initial }: { onClose: () => void; initial?: Searc
       ? { name: initial.name, spec: parseSpec(initial.query_spec, initial.query), location: initial.location, sources: JSON.parse(initial.sources), recency: initial.recency, freq_minutes: initial.freq_minutes, notify_mode: initial.notify_mode ?? "off" }
       : blank(),
   );
+  // modo simples (cargo + onde + aviso por e-mail); o resto fica em "Ajustes avançados".
+  // Abre já no avançado quando a busca editada usa algo que o modo simples não mostra.
+  const [adv, setAdv] = useState(() => !!initial && isAdvanced(f));
+  const [pendingTerm, setPendingTerm] = useState(""); // texto digitado no cargo sem Enter
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -46,15 +50,25 @@ function DialogBody({ onClose, initial }: { onClose: () => void; initial?: Searc
   const toggleSource = (k: string) =>
     set("sources", f.sources.includes(k) ? f.sources.filter((x) => x !== k) : [...f.sources, k]);
 
+  const withPending = (x: SearchInput): SearchInput => {
+    const t = pendingTerm.trim();
+    if (!t || adv) return x;
+    const g0 = x.spec.groups[0] ?? { op: "OR" as const, terms: [], scope: "any" as const };
+    const terms = [...g0.terms, ...t.split(",").map((v) => v.trim()).filter((v) => v && !g0.terms.includes(v))];
+    return { ...x, spec: { ...x.spec, groups: [{ ...g0, terms }, ...x.spec.groups.slice(1)] } };
+  };
+  const ready = hasTerms(f.spec) || (!adv && !!pendingTerm.trim());
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    const data = withPending(f);
     start(async () => {
       try {
         if (initial) {
-          await editSearch(initial.id, f);
+          await editSearch(initial.id, data);
         } else {
-          const id = await createSearch(f);
+          const id = await createSearch(data);
           router.push(`/dashboard?s=${id}`);
         }
         onClose();
@@ -86,19 +100,47 @@ function DialogBody({ onClose, initial }: { onClose: () => void; initial?: Searc
           />
         )}
 
-        <label className="mt-6 block">
-          <span className="mb-2 block text-sm font-medium">Nome da busca <span className="text-ink-3">(opcional)</span></span>
-          <input autoFocus value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Como aparece na barra lateral — se vazio, usa a 1ª palavra-chave" className="w-full rounded-xl border border-line bg-bg px-4 py-3 outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15" />
-        </label>
-
-        <div className="mt-5"><QueryBuilder spec={f.spec} onChange={(spec) => set("spec", spec)} /></div>
+        {adv ? (
+          <div className="mt-6"><QueryBuilder spec={f.spec} onChange={(spec) => set("spec", spec)} /></div>
+        ) : (
+          <div className="mt-6">
+            <span className="mb-2 block text-sm font-medium">Qual cargo?</span>
+            <ChipInput big autoFocus={!initial} terms={f.spec.groups[0]?.terms ?? []} onDraft={setPendingTerm}
+              onChange={(terms) => set("spec", { ...f.spec, groups: [{ ...(f.spec.groups[0] ?? { op: "OR", scope: "any" }), op: "OR", terms }, ...f.spec.groups.slice(1)] })}
+              placeholder={(f.spec.groups[0]?.terms.length ?? 0) ? "outro nome para o mesmo cargo…" : "Ex.: Designer de Produto"} />
+            <p className="mt-1.5 text-xs text-ink-3">Pode pôr mais de um nome para o mesmo cargo (ex.: Analista de Dados, Data Analyst). Qualquer um deles serve.</p>
+          </div>
+        )}
 
         <label className="mt-5 block">
-          <span className="mb-2 block text-sm font-medium">Local</span>
+          <span className="mb-2 block text-sm font-medium">Onde?</span>
           <div className="relative">
             <MapPin className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" />
-            <input value={f.location} onChange={(e) => set("location", e.target.value)} placeholder="São Paulo, remoto…" className="w-full rounded-xl border border-line bg-bg py-3 pr-4 pl-10 outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15" />
+            <input value={f.location} onChange={(e) => set("location", e.target.value)} placeholder="Ex.: São Paulo, Rio de Janeiro, Remoto" className="w-full rounded-xl border border-line bg-bg py-3 pr-4 pl-10 outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15" />
           </div>
+        </label>
+
+        {initial?.is_owner !== false && !adv && (
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-bg p-4">
+            <input type="checkbox" checked={f.notify_mode !== "off"} onChange={(e) => set("notify_mode", e.target.checked ? "daily" : "off")} className="mt-0.5 size-5 accent-[var(--color-accent)]" />
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 text-sm font-medium"><Mail className="size-4 text-accent" /> Me avise por e-mail</span>
+              <span className="mt-0.5 block text-[13px] text-ink-3">Um resumo por dia, às 8h, só quando aparecer vaga nova. Dá para desligar quando quiser.</span>
+            </span>
+          </label>
+        )}
+
+        <button type="button" onClick={() => setAdv((v) => !v)} aria-expanded={adv}
+          className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-full px-1 text-sm font-medium text-ink-2 transition hover:text-ink">
+          <SlidersHorizontal className="size-4" /> {adv ? "Esconder ajustes avançados" : "Ajustes avançados"} <ChevronDown className={`size-4 transition ${adv ? "rotate-180" : ""}`} />
+          {!adv && <span className="font-normal text-ink-3">· filtros, sites, empresas</span>}
+        </button>
+
+        {adv && (
+          <div className="anim-rise">
+        <label className="mt-4 block">
+          <span className="mb-2 block text-sm font-medium">Nome da busca <span className="text-ink-3">(opcional)</span></span>
+          <input autoFocus value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Como aparece na barra lateral — se vazio, usa a 1ª palavra-chave" className="w-full rounded-xl border border-line bg-bg px-4 py-3 outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15" />
         </label>
 
         <SegmentPicker value={f.spec.segments} onChange={(segments) => set("spec", { ...f.spec, segments })} />
@@ -116,13 +158,13 @@ function DialogBody({ onClose, initial }: { onClose: () => void; initial?: Searc
               );
             })}
           </div>
-          <p className="mt-2 text-xs text-ink-3">LinkedIn e Gupy são lidos direto: rápido, sem CAPTCHA. Google aberto cobre qualquer outro site, mas é mais lento e pode pedir CAPTCHA.</p>
+          <p className="mt-2 text-xs text-ink-3">LinkedIn e Gupy são os mais rápidos. “Google aberto” procura em qualquer site, mas demora mais.</p>
         </fieldset>
 
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <Segment label="Vagas publicadas nos últimos" value={f.recency} onChange={(v) => set("recency", v as SearchInput["recency"])} options={RECENCY.map((r) => ({ v: r.key, l: r.label }))} />
           <div>
-            <span className="mb-2 flex items-center gap-1.5 text-sm font-medium"><Clock className="size-4 text-accent" /> Frequência do robô</span>
+            <span className="mb-2 flex items-center gap-1.5 text-sm font-medium"><Clock className="size-4 text-accent" /> De quanto em quanto tempo procurar</span>
             <div className="flex flex-wrap gap-1.5">
               {FREQUENCIES.map((x) => (
                 <button type="button" key={x.minutes} onClick={() => set("freq_minutes", x.minutes)} aria-pressed={f.freq_minutes === x.minutes}
@@ -149,12 +191,15 @@ function DialogBody({ onClose, initial }: { onClose: () => void; initial?: Searc
           <p className="text-xs text-ink-3">≈ {perMonth.toLocaleString("pt-BR")} rodadas por mês nesta frequência.</p>
         </div>
 
+          </div>
+        )}
+
         {error && <p role="alert" className="mt-4 rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent">{error}</p>}
 
         <div className="pb-safe sticky bottom-0 -mx-5 mt-7 flex items-center justify-end gap-3 border-t border-line bg-surface/95 px-5 pt-4 backdrop-blur sm:-mx-8 sm:px-8">
           <button type="button" onClick={onClose} className="rounded-full px-5 py-3 text-sm font-medium text-ink-2 transition hover:bg-surface-2">Cancelar</button>
-          <button disabled={pending || !hasTerms(f.spec)} className="rounded-full bg-accent px-7 py-3 font-medium text-accent-ink transition hover:opacity-90 disabled:opacity-50">
-            {pending ? "Salvando…" : initial ? "Salvar alterações" : "Criar e rodar agora"}
+          <button disabled={pending || !ready} className="rounded-full bg-accent px-7 py-3 font-medium text-accent-ink transition hover:opacity-90 disabled:opacity-50">
+            {pending ? "Salvando…" : initial ? "Salvar alterações" : "Começar a procurar"}
           </button>
         </div>
       </form>
@@ -187,5 +232,14 @@ function Segment({ label, value, onChange, options }: { label: string; value: st
 }
 
 function blank(): SearchInput {
-  return { name: "", spec: emptySpec(), location: "", sources: ["linkedin", "gupy"], recency: "week", freq_minutes: 360, notify_mode: "off" };
+  // e-mail ligado por padrão: sem aviso, a pessoa não volta para ver o que o robô achou
+  return { name: "", spec: emptySpec(), location: "", sources: ["linkedin", "gupy"], recency: "week", freq_minutes: 360, notify_mode: "daily" };
+}
+
+/** A busca usa algo que o modo simples não mostra? (então o formulário abre no avançado) */
+function isAdvanced(f: SearchInput) {
+  const s = f.spec;
+  const seg = s.segments && Object.values(s.segments).some((v) => (Array.isArray(v) ? v.length : !!v));
+  return s.groups.length > 1 || s.groups.some((g) => g.op === "AND" || g.scope === "title") || s.exclude.length > 0 || (s.excludeBody?.length ?? 0) > 0 || !!seg
+    || f.sources.join() !== "linkedin,gupy" || f.recency !== "week" || f.freq_minutes !== 360 || f.notify_mode === "run";
 }

@@ -61,4 +61,4 @@ export type Resume = {
 
 export type JobFitRow = { job_id: string; cv_id: string; fit: JobFit | null; letter: string | null; resume_at: number; updated_at: number };
 
-export const fitLabel = (n: number) => (n >= 85 ? "Top match" : n >= 70 ? "Boa compatibilidade" : n >= 50 ? "Compatibilidade média" : "Pouca compatibilidade");
+export const fitLabel = (n: number) => (n >= 85 ? "Combina muito" : n >= 70 ? "Boa compatibilidade" : n >= 50 ? "Compatibilidade média" : "Pouca compatibilidade");

@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowUp, Briefcase, Check, Copy, FileText, Mic, RotateCcw, Sparkles, Square, Star, Target, X } from "lucide-react";
+import { ArrowUp, Briefcase, Check, ClipboardList, Copy, FileText, Loader2, Mic, Paperclip, RotateCcw, Sparkles, Square, Star, Target, X } from "lucide-react";
 import { ASSISTANT_NAME, splitReplies, type ChatEvent, type ChatItem, type ChatJob, type ChatNav } from "@/lib/assistant-shared";
 import { LinkedinIcon } from "./linkedin-icon";
 
@@ -140,7 +140,7 @@ const OPEN_KEY = "nina:open";
 
 /* ---------- componente principal ---------- */
 
-export function Assistant({ firstName, enabled }: { firstName: string | null; enabled: boolean }) {
+export function Assistant({ firstName, enabled, cvEnabled = true, hasSearches = true, guessRole = null }: { firstName: string | null; enabled: boolean; cvEnabled?: boolean; hasSearches?: boolean; guessRole?: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -161,6 +161,11 @@ export function Assistant({ firstName, enabled }: { firstName: string | null; en
   const field = useRef<HTMLTextAreaElement>(null);
   const needsRefresh = useRef(false);
   const print = pathname.includes("/imprimir");
+  // currículo enviado pelo chat: arquivo escolhido → cargo-alvo → análise em segundo plano → a Nina comenta
+  const [cv, setCv] = useState<{ file: File; role: string } | null>(null);
+  const [cvBusy, setCvBusy] = useState(false);
+  const [cvJob, setCvJob] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const openRef = useRef(open);
   useEffect(() => { openRef.current = open; }, [open]);
 
@@ -251,6 +256,28 @@ export function Assistant({ firstName, enabled }: { firstName: string | null; en
 
   const stop = () => abort.current?.abort();
 
+  const local = (role: ChatItem["role"], text: string, error = false) => setItems((xs) => [...xs, { id: `l${Date.now()}${Math.random()}`, role, text, at: Date.now(), ...(error ? { error } : {}) }]);
+
+  const uploadCv = async () => {
+    if (!cv || cvBusy) return;
+    const role = cv.role.trim();
+    if (role.length < 2) return;
+    setCvBusy(true);
+    try {
+      const body = new FormData();
+      body.set("file", cv.file); body.set("target", role);
+      const res = await fetch("/api/resume", { method: "POST", body });
+      const json = (await res.json().catch(() => null)) as { error?: string; jobId?: string } | null;
+      if (!res.ok || !json?.jobId) throw new Error(json?.error ?? "Não consegui receber o currículo.");
+      local("user", `Enviei meu currículo (${cv.file.name}) para o cargo de ${role}.`);
+      local("assistant", `Recebi! Estou lendo seu currículo pensando em **${role}**. Leva mais ou menos um minuto: pode continuar conversando ou navegando, eu te conto aqui quando terminar.`);
+      setCvJob(json.jobId); setCv(null);
+    } catch (e) {
+      local("assistant", e instanceof Error ? e.message : "Não consegui receber o currículo.", true);
+    }
+    setCvBusy(false);
+  };
+
   const reset = async () => {
     if (busy) stop();
     setItems([]);
@@ -284,6 +311,20 @@ export function Assistant({ firstName, enabled }: { firstName: string | null; en
 
   // caixa de texto cresce com o conteúdo
   useEffect(() => { const el = field.current; if (!el) return; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 160)}px`; }, [input, open]);
+
+  // acompanha a análise do currículo enviado pelo chat; quando termina, a Nina comenta o resultado
+  useEffect(() => {
+    if (!cvJob) return;
+    const t = setInterval(async () => {
+      const r = await fetch("/api/jobs", { cache: "no-store" }).catch(() => null);
+      const j = r?.ok ? ((await r.json()) as { jobs: { id: string; status: string; error: string | null }[] }).jobs.find((x) => x.id === cvJob) : null;
+      if (!j || j.status === "pending") return;
+      setCvJob(null);
+      if (j.status === "done") { router.refresh(); void send("Meu currículo terminou de ser analisado. O que você achou e qual é o próximo passo?"); }
+      else local("assistant", j.error ?? "A análise do currículo não terminou. Tenta enviar de novo?", true);
+    }, 3000);
+    return () => clearInterval(t);
+  }, [cvJob, router, send]);
 
   const lastReplies = useMemo(() => { const l = items[items.length - 1]; return !busy && l?.role === "assistant" && !l.error ? l.replies ?? [] : []; }, [items, busy]);
   const firstVisit = loaded && items.length === 0 && !draft;
@@ -329,6 +370,25 @@ export function Assistant({ firstName, enabled }: { firstName: string | null; en
               {!enabled ? (
                 <div className="grid h-full place-items-center text-center">
                   <div className="max-w-xs"><NinaAvatar size={56} /><p className="mt-4 font-display text-2xl">A {ASSISTANT_NAME} está de folga</p><p className="mt-2 text-sm text-ink-3">O administrador desligou a assistente por enquanto. Todo o resto do app continua funcionando.</p></div>
+                </div>
+              ) : firstVisit && !hasSearches ? (
+                <div className="anim-rise flex min-h-full flex-col">
+                  <div className="mt-auto" />
+                  <NinaAvatar size={56} />
+                  <h2 className="mt-4 font-display text-[2rem] leading-[1.05]">Oi{firstName ? `, ${firstName}` : ""}! Eu sou a {ASSISTANT_NAME}. Vamos achar sua próxima vaga?</h2>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink-2">Me conta em poucas palavras <strong className="font-semibold text-ink">qual vaga você quer e onde</strong>. Eu monto a busca e começo a procurar na hora, sem formulário.</p>
+                  <div className="mt-5 grid gap-2">
+                    {["Designer de Produto em São Paulo", "Analista de Dados, remoto", "Vendedor(a) no Rio de Janeiro"].map((ex) => (
+                      <button key={ex} type="button" onClick={() => send(`Quero vagas de ${ex}`)}
+                        className="flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 text-left text-sm font-medium transition hover:border-accent/40 hover:bg-accent-soft/40">
+                        <Target className="size-4 shrink-0 text-accent" /> <span><span className="text-ink-3">Ex.:</span> {ex}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                    {cvEnabled && <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex min-h-10 items-center gap-1.5 font-medium text-accent hover:underline"><Paperclip className="size-4" /> Tenho um currículo</button>}
+                    <button type="button" onClick={() => { if (window.innerWidth < 1024) show(false); window.dispatchEvent(new CustomEvent("namadi:new-search")); }} className="inline-flex min-h-10 items-center gap-1.5 text-ink-2 hover:text-ink"><ClipboardList className="size-4" /> Prefiro preencher um formulário</button>
+                  </div>
                 </div>
               ) : firstVisit ? (
                 <div className="anim-rise flex min-h-full flex-col">
@@ -388,10 +448,34 @@ export function Assistant({ firstName, enabled }: { firstName: string | null; en
               </div>
             )}
 
+            {/* currículo escolhido: confirma o cargo antes de analisar */}
+            {enabled && cv && (
+              <div className="anim-rise mx-3 mb-2 rounded-2xl border border-accent/30 bg-accent-soft/40 p-3">
+                <p className="flex items-center gap-2 text-sm font-medium"><FileText className="size-4 shrink-0 text-accent" /> <span className="truncate">{cv.file.name}</span>
+                  <button type="button" onClick={() => setCv(null)} aria-label="Cancelar envio" className="ml-auto grid size-8 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-surface"><X className="size-4" /></button></p>
+                <label className="mt-2 block text-[13px] text-ink-2">Para qual cargo é esse currículo?
+                  <input autoFocus value={cv.role} onChange={(e) => setCv({ ...cv, role: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void uploadCv(); } }}
+                    placeholder="Ex.: Designer de Produto" maxLength={120} className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-[15px] text-ink outline-none focus:border-accent" />
+                </label>
+                <button type="button" disabled={cvBusy || cv.role.trim().length < 2} onClick={() => void uploadCv()}
+                  className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-accent-ink disabled:opacity-50">
+                  {cvBusy ? <><Loader2 className="spin size-4" /> Enviando…</> : "Analisar meu currículo"}
+                </button>
+              </div>
+            )}
+            <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,application/pdf" className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setCv({ file: f, role: guessRole ?? "" }); }} />
+
             {/* escrever */}
             {enabled && (
               <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="pb-safe border-t border-line bg-surface/80 px-3 pt-3 backdrop-blur sm:pb-3">
                 <div className={`flex items-end gap-1.5 rounded-[22px] border bg-bg p-1.5 transition ${listening ? "border-accent ring-4 ring-accent/15" : "border-line focus-within:border-ink/30"}`}>
+                  {cvEnabled && (
+                    <button type="button" onClick={() => fileRef.current?.click()} disabled={!!cvJob} aria-label="Enviar meu currículo" title={cvJob ? "Analisando seu currículo…" : "Enviar meu currículo (PDF, DOCX ou TXT)"}
+                      className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:opacity-60">
+                      {cvJob ? <Loader2 className="spin size-5 text-accent" /> : <Paperclip className="size-5" />}
+                    </button>
+                  )}
                   {voiceOk && (
                     <button type="button" onClick={toggleMic} aria-pressed={listening} aria-label={listening ? "Parar de ouvir" : "Falar em vez de digitar"} title={listening ? "Parar de ouvir" : "Falar (o navegador transcreve)"}
                       className={`relative grid size-10 shrink-0 place-items-center rounded-full transition ${listening ? "bg-accent text-accent-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink"}`}>

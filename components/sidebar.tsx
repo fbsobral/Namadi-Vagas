@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Plus, Star, Layers, X, Columns3, CircleHelp, FileText, Settings2, Gift, Megaphone } from "lucide-react";
+import { Menu, Plus, Layers, X, Columns3, CircleHelp, FileText, Settings2, Gift, Megaphone } from "lucide-react";
 import { Logo } from "./logo";
 import { SearchDialog } from "./search-dialog";
 import { useGuides } from "./guide";
@@ -61,8 +61,7 @@ export function Sidebar({ searches, counts, currentId, filter, view = "list", ro
         <Section>Vagas</Section>
         <div className="space-y-0.5">
           <NavItem href="/dashboard" active={allActive} icon={<Layers className="size-4" />} label="Todas as vagas" badge={counts.unseen} title="Tudo o que suas buscas encontraram" />
-          <NavItem href="/dashboard?f=fav" active={favActive} icon={<Star className="size-4" />} label="Vagas favoritas" count={counts.favs} title="As vagas que você marcou com estrela" />
-          <NavItem href="/dashboard?v=board" active={boardActive} icon={<Columns3 className="size-4" />} label="Candidaturas (Kanban)" count={counts.favs} title="Acompanhe cada candidatura por etapa" />
+          <NavItem href="/dashboard?v=board" active={boardActive || favActive} icon={<Columns3 className="size-4" />} label="Minhas candidaturas" count={counts.favs} title="As vagas que você quer, da escolha até a entrevista" />
         </div>
         <Section className="mt-5">Seu perfil profissional</Section>
         <div className="space-y-0.5">

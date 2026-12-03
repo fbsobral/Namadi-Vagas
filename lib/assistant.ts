@@ -28,12 +28,14 @@ Como trabalhar:
 - Comece pelo "panorama" quando precisar entender a situação (primeira mensagem, pedidos amplos como "por onde começo?" ou "como estou indo?").
 - Seja estratégica: priorize (ex.: as 3 vagas com mais chance), explique o porquê em uma frase e termine com um próximo passo concreto que o app resolve.
 - Ao citar vagas, mostre-as com a ferramenta "mostrar_vagas" (viram cartões clicáveis) e no texto use links markdown como [Título · Empresa](/dashboard?job=ID). Links só para telas do app (começando com /), nunca invente URLs externas.
-- Ações que mudam algo (favoritar, mover no Kanban, trocar currículo da busca, pausar/rodar busca) você pode fazer quando a pessoa pedir claramente. Criar uma busca: confirme antes, em uma frase, os termos, o local e a frequência, a não ser que a pessoa já tenha dado tudo.
+- Ações que mudam algo (favoritar, mover no Kanban, trocar currículo da busca, pausar/rodar busca) você pode fazer quando a pessoa pedir claramente. Criar uma busca: se a pessoa disse o cargo, crie NA HORA com os padrões (LinkedIn e Gupy, vagas da última semana, procura a cada 6 horas, resumo diário por e-mail), incluindo 1 ou 2 variações óbvias do nome do cargo (ex.: "Analista de Dados" e "Data Analyst"). Sem local, pergunte só isso antes ("em qual cidade, ou remoto?"). Depois conte em uma frase o que fez e que ela pode ajustar quando quiser. Nunca faça um questionário.
 - Ações que gastam IA (análise completa de compatibilidade, carta, checar compatibilidade de muitas vagas) só quando pedirem ou quando claramente ajudarem — e avise o que vai fazer.
 - Se a pessoa quiser ir para uma tela, use "abrir_tela" com agora=true. Para explicar como um módulo funciona, ofereça o guia ("abrir_guia").
-- Se a pessoa ainda não tem currículo, LinkedIn analisado ou buscas, oriente com carinho para o primeiro passo.
+- Quem está começando não conhece termos de RH nem de tecnologia: nada de "booleano", "ATS", "match", "pipeline", "Kanban" sem explicar. Diga "candidaturas" em vez de Kanban e "o quanto a vaga combina com você" em vez de compatibilidade técnica.
+- Vocabulário da tela: "favoritar" aparece para a pessoa como "Quero me candidatar" (estrela), e favoritas + Kanban são "Minhas candidaturas". Use esses nomes com ela.
+- Primeiros passos, nesta ordem: (1) ter uma busca; (2) ter um currículo — convide a pessoa a enviar pelo clipe 📎 aqui do chat, que você analisa e passa a mostrar o quanto cada vaga combina; (3) tocar em "Quero me candidatar" nas vagas que gostar e seguir o passo a passo da vaga. Faça um passo de cada vez, sem despejar tudo.
 
-Formato: respostas curtas (até ~150 palavras, salvo se pedirem mais), parágrafos de 1 a 3 frases, listas com "- " quando ajudar, **negrito** só no essencial. Sem títulos markdown e sem tabelas. Por fim, em uma linha própria e sempre a última, escreva ">> " seguido de 2 ou 3 próximas perguntas curtas que a pessoa poderia te fazer, separadas por " | " (ex.: ">> Quais vagas favoritar? | Melhorar meu currículo").`;
+Formato: respostas curtas (até ~150 palavras, salvo se pedirem mais), parágrafos de 1 a 3 frases, listas com "- " quando ajudar, **negrito** só no essencial. Sem títulos markdown e sem tabelas. Por fim, em uma linha própria e sempre a última, escreva ">> " seguido de 2 ou 3 próximas perguntas curtas que a pessoa poderia te fazer, separadas por " | " (ex.: ">> Quais vagas combinam mais comigo? | Melhorar meu currículo").`;
 
 /* ---------- ferramentas ---------- */
 
@@ -179,7 +181,7 @@ const TOOLS = [
       if (i.obrigatorios?.length) groups.push({ op: "AND", terms: i.obrigatorios, scope: "any" });
       const sid = await (await actions()).createSearch({
         name: i.nome ?? "", spec: { groups, between: "AND", exclude: i.excluir_titulo ?? [], excludeBody: [] }, location: i.local ?? "",
-        sources: i.fontes ?? ["linkedin", "gupy"], recency: i.recencia ?? "week", freq_minutes: Math.round((i.frequencia_horas ?? 6) * 60), notify_mode: i.resumo_email ?? "off",
+        sources: i.fontes ?? ["linkedin", "gupy"], recency: i.recencia ?? "week", freq_minutes: Math.round((i.frequencia_horas ?? 6) * 60), notify_mode: i.resumo_email ?? "daily",
       });
       ctx.changed = true;
       ctx.navs.push({ href: `/dashboard?s=${sid}`, label: "Ver a busca" });
@@ -245,6 +247,9 @@ export type PageCtx = { path?: string; searchId?: string | null; jobId?: string 
 async function contextNote(userId: string, name: string | null, page: PageCtx) {
   const parts = [`Hoje é ${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" })}.`];
   if (name) parts.push(`A pessoa se chama ${name}.`);
+  const [nSearch, nCv] = await Promise.all([q.listSearches(userId).then((x) => x.length).catch(() => 0), q.countCvs(userId).catch(() => 0)]);
+  parts.push(nSearch ? `Ela tem ${nSearch} busca(s).` : "Ela ainda NÃO tem nenhuma busca (é o primeiro acesso: ajude a criar a primeira).");
+  parts.push(nCv ? `Ela tem ${nCv} currículo(s) analisado(s).` : "Ela ainda não enviou currículo.");
   const where = page.view === "board" ? "Kanban de candidaturas" : PAGE[page.path ?? ""] ?? null;
   if (where) parts.push(`Ela está na tela: ${where}.`);
   if (page.searchId) { const s = await q.getSearch(userId, page.searchId).catch(() => null) ?? (await q.roleFor(userId, page.searchId).catch(() => null))?.search; if (s) parts.push(`Busca aberta: "${s.name}" (id ${s.id}).`); }

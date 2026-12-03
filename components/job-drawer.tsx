@@ -3,11 +3,11 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Check, Copy, MapPin, RefreshCw, Sparkles, X } from "lucide-react";
+import { Check, Copy, MapPin, RefreshCw, Sparkles, X } from "lucide-react";
 import { retryContacts, seeJob } from "@/app/actions";
 import { AutoRefresh } from "./auto-refresh";
 import { Avatar } from "./avatar";
-import { FavoriteButton } from "./favorite-button";
+import { ApplyFlow } from "./apply-flow";
 import { JobDescription } from "./job-description";
 import { HelpButton, ModuleTip } from "./guide";
 import { JobFit } from "./job-fit";
@@ -73,15 +73,12 @@ export function JobDrawer({ job, contacts, closeHref, terms, cvs = [], cvId = nu
           </div>
           {job.filtered === 1 && job.filtered_reason && <p className="mt-5 rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent">Barrada pelo filtro: {job.filtered_reason}.</p>}
           <JobDescription key={job.id} jobId={job.id} source={job.source} description={job.description} snippet={job.snippet} terms={terms} />
-          <div className="mt-5 flex flex-wrap gap-2">
-            <a href={hrefOf(job.url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 font-medium text-bg transition hover:opacity-85">Abrir vaga <ArrowUpRight className="size-4" /></a>
-            <FavoriteButton jobId={job.id} favorite={fav} label />
-          </div>
+          <ApplyFlow key={job.id} job={job} hasFit={!!fit?.fit || job.fit_score != null} />
         </div>
 
-        <JobFit key={job.id} jobId={job.id} cvs={cvs} cvId={cvId} initial={fit} />
+        <div id="compatibilidade" className="scroll-mt-16"><JobFit key={job.id} jobId={job.id} cvs={cvs} cvId={cvId} initial={fit} /></div>
 
-        <section className="pb-safe flex-1 border-t border-line bg-surface-2/40 px-5 py-6 sm:px-6">
+        <section id="pessoas" className="pb-safe scroll-mt-16 flex-1 border-t border-line bg-surface-2/40 px-5 py-6 sm:px-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="font-display text-3xl">Pessoas para conhecer</h3>
@@ -91,7 +88,7 @@ export function JobDrawer({ job, contacts, closeHref, terms, cvs = [], cvId = nu
           </div>
 
           <div className="mt-5">
-            {!fav && <Empty icon={<Sparkles className="size-5" />} title="Favorite para destravar" body="Ao favoritar, o robô vasculha o Google atrás de recrutadores, lideranças e gente do time na empresa." />}
+            {!fav && <Empty icon={<Sparkles className="size-5" />} title="Toque em “Quero me candidatar”" body="A gente procura no LinkedIn recrutadores, lideranças e gente do time dessa empresa, cada um com uma mensagem pronta para copiar." />}
             {fav && pending && <Skeletons />}
             {fav && stuck && <Empty title="A busca demorou demais" body="Ela travou no meio do caminho. Toque em “Buscar de novo” para tentar outra vez." />}
             {fav && job.contacts_status === "error" && <Empty title="Não deu para buscar agora" body={job.contacts_error ?? "Tente novamente em instantes."} />}

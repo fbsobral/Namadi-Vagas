@@ -14,8 +14,8 @@ export function FavoriteButton({ jobId, favorite, label = false }: { jobId: stri
   return (
     <button
       aria-pressed={fav}
-      aria-label={fav ? "Remover dos favoritos" : "Favoritar e buscar pessoas no LinkedIn"}
-      title={fav ? "Remover dos favoritos" : "Favoritar — o robô busca pessoas para conhecer"}
+      aria-label={fav ? "Tirar de Minhas candidaturas" : "Quero me candidatar"}
+      title={fav ? "Está em Minhas candidaturas · toque para tirar" : "Quero me candidatar · guarda a vaga e busca pessoas da empresa"}
       onClick={(e) => {
         e.preventDefault(); e.stopPropagation();
         const next = !fav;
@@ -25,7 +25,7 @@ export function FavoriteButton({ jobId, favorite, label = false }: { jobId: stri
       className={`inline-flex items-center gap-2 rounded-full transition ${label ? `border px-4 py-2 text-sm font-medium ${fav ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface hover:bg-surface-2"}` : `size-11 justify-center hover:bg-accent-soft sm:size-10 ${fav ? "text-accent" : "text-ink-3 hover:text-accent"}`}`}
     >
       <Star key={pop} className={`size-5 ${fav ? "fill-accent" : ""} ${pop ? "anim-star" : ""}`} />
-      {label && (fav ? "Favorita" : "Favoritar")}
+      {label && (fav ? "Em Minhas candidaturas" : "Quero me candidatar")}
     </button>
   );
 }

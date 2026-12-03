@@ -83,6 +83,14 @@ Só para administradores. Há dois jeitos de tornar alguém admin: no **Clerk**,
 
 Em todas as telas do painel há a **Nina** (botão flutuante, item no topo do menu ou Ctrl/⌘ K): um chat com acesso a tudo o que o app faz, por meio de ferramentas que reaproveitam as mesmas ações e permissões da interface — panorama, listar e filtrar vagas, ler uma vaga, mostrar vagas como cartões, favoritar, mover no Kanban, checar compatibilidade, análise completa, carta de apresentação, ler currículos e o LinkedIn, trocar o currículo de uma busca, criar/rodar/pausar buscas, abrir telas e guias, e ver novidades. Responde em streaming (`/api/assistant`, NDJSON), lembra a conversa por pessoa (tabela `assistant_threads`) e sabe em que tela a pessoa está. O microfone usa o reconhecimento de voz do próprio navegador (pt-BR; aparece só onde há suporte). Modelo, liga/desliga e limite diário de mensagens ficam no Admin · IA (recurso "Nina"; padrão `AI_MODEL_ASSISTANT`/`ASSISTANT_DAILY_LIMIT`).
 
+## Experiência simplificada (primeiro uso e candidatura)
+
+- **Primeira visita sem buscas:** em vez do tour, a Nina abre e pergunta "qual vaga e onde". Ela cria a busca na hora com padrões sensatos (LinkedIn e Gupy, última semana, a cada 6 h, resumo diário por e-mail). Quem preferir pode enviar o currículo pelo clipe 📎 do chat ou abrir o formulário. Com a Nina desligada, abre direto o formulário.
+- **Formulário de busca simples:** só "Qual cargo?", "Onde?" e "Me avise por e-mail" (ligado por padrão). Lógica booleana, segmentos, sites, frequência e período ficam em "Ajustes avançados", que abre sozinho ao editar uma busca que já usa algo disso.
+- **Minhas candidaturas:** favoritas e Kanban viraram um item só no menu. A estrela agora diz "Quero me candidatar".
+- **Passo a passo da vaga:** na gaveta da vaga, um checklist (compatibilidade → currículo e carta → enviar no site → falar com alguém da empresa). Ao voltar do anúncio, o app pergunta "Você enviou a candidatura?" e, com um toque, move a vaga para "Candidatura feita".
+- Para voltar ao estado anterior a essas mudanças, existe a branch `marco/antes-da-simplificacao`.
+
 ## Admin · Novidades (`/admin/novidades`)
 
 Rascunhos de novidades ficam só no admin (os escritos junto com o código, em `lib/news-drafts.ts`, entram como **rascunho**). O admin edita título, abertura e slides (texto, tópicos, mini-tela e botão para uma tela do app), pode **pré-visualizar** o slider e **enviar um e-mail de teste para si**. Ao **publicar**, quem já passou pelas boas-vindas vê o slider de novidades uma vez ao entrar no painel (dá para reabrir em "Novidades" no menu). O **e-mail para todos** é um passo separado: vai uma única vez por novidade, em segundo plano, para o e-mail principal verificado de cada conta no Clerk, menos quem clicou em "Não quero receber novidades" (link assinado em cada e-mail, com `List-Unsubscribe`). O intervalo entre e-mails é `NEWS_SEND_GAP_MS` (padrão 600 ms).

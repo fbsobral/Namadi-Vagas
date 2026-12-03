@@ -36,7 +36,7 @@ export function SearchToolbar({ search, unseen, role = "owner", ownerName = null
           setMsg(r.error ? r.error : r.added ? `${r.added} vaga${r.added > 1 ? "s" : ""} nova${r.added > 1 ? "s" : ""}` : "Nada novo por enquanto");
           setTimeout(() => setMsg(null), 4000);
         })}>
-        <RefreshCw className={`size-4 ${running ? "spin" : ""}`} /> {running ? "Buscando…" : "Rodar agora"}
+        <RefreshCw className={`size-4 ${running ? "spin" : ""}`} /> {running ? "Buscando…" : "Procurar agora"}
       </button>
       <button className={btn} onClick={() => attempt(async () => { await toggleSearch(search.id, !search.active); })}>
         {search.active ? <><Pause className="size-4" /> Pausar</> : <><Play className="size-4" /> Retomar</>}

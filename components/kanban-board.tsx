@@ -88,7 +88,7 @@ export function KanbanBoard({ jobs, hrefs, showSearch, searchOptions, currentSea
 
       {total === 0 && (
         <div className="anim-rise mb-5 rounded-2xl border border-dashed border-line bg-surface/60 px-5 py-4 text-sm text-ink-2">
-          <strong>Seu quadro está vazio.</strong> Favorite uma vaga (★) na lista e ela entra aqui em <em>A candidatar</em>. Depois é só arrastar entre as etapas.
+          <strong>Nenhuma vaga aqui ainda.</strong> Na lista, toque em <em>Quero me candidatar</em> numa vaga e ela entra aqui. Depois é só arrastar conforme a candidatura avança.
         </div>
       )}
       <div className="scroll-thin -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-6 sm:-mx-8 sm:scroll-px-8 sm:gap-4 sm:px-8 lg:mx-0 lg:snap-none lg:px-0">

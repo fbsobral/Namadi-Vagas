@@ -6,6 +6,7 @@ import { newsSeenKey, type Announcement } from "@/lib/news-shared";
 import { seenKey, type GuideId } from "@/lib/onboarding";
 import { GuideContext, GuideSheet, HelpCenter, StepSheet, type GuideCtx } from "./guide";
 import { SearchDialog } from "./search-dialog";
+import { useAiFlags } from "./ai-flags";
 
 /**
  * Guarda quais guias a pessoa já viu (vem do servidor, então vale em qualquer aparelho),
@@ -24,12 +25,21 @@ export function OnboardingProvider({ seen: initial, hasSearches, news = null, ch
     markGuideSeen(key).catch(() => {}); // se falhar, no pior caso o guia aparece de novo
   }, []);
 
-  // primeira visita: tour geral (um instante depois, para a página assentar)
+  // primeira visita: em vez de um tour para ler, a pessoa já começa fazendo.
+  // Com a Nina ligada, ela abre e pergunta o que a pessoa procura; sem a Nina, abre o formulário simples de busca.
+  // Quem já tem buscas (ex.: convidado de uma busca compartilhada) vê o tour curto de sempre.
+  const flags = useAiFlags();
   useEffect(() => {
     if (initial.includes("welcome")) return;
-    const t = setTimeout(() => setActive((a) => a ?? "welcome"), 400);
+    const t = setTimeout(() => {
+      if (hasSearches) { setActive((a) => a ?? "welcome"); return; }
+      markGuideSeen(seenKey("welcome")).catch(() => {});
+      setSeen((s) => new Set(s).add(seenKey("welcome")));
+      if (flags.assistant) window.dispatchEvent(new CustomEvent("namadi:assistant", { detail: { onboarding: true } }));
+      else setCreate(true);
+    }, 500);
     return () => clearTimeout(t);
-  }, [initial]);
+  }, [initial, hasSearches, flags.assistant]);
 
   // a Nina (chat) pede para abrir um guia ou o formulário de nova busca
   useEffect(() => {

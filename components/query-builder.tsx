@@ -88,15 +88,17 @@ function GroupCard({ index, isLast, group, canRemove, onChange, onRemove }: { in
   );
 }
 
-function ChipInput({ terms, onChange, placeholder, tone, autoFocus }: { terms: string[]; onChange: (t: string[]) => void; placeholder: string; tone?: "neg"; autoFocus?: boolean }) {
-  const [draft, setDraft] = useState("");
+/** Campo de termos em "pílulas". onDraft avisa o que está sendo digitado (para não exigir Enter antes de salvar). */
+export function ChipInput({ terms, onChange, placeholder, tone, autoFocus, onDraft, big }: { terms: string[]; onChange: (t: string[]) => void; placeholder: string; tone?: "neg"; autoFocus?: boolean; onDraft?: (d: string) => void; big?: boolean }) {
+  const [draft, setDraftState] = useState("");
+  const setDraft = (d: string) => { setDraftState(d); onDraft?.(d); };
   const commit = (raw = draft) => {
     const parts = raw.split(",").map((s) => s.trim()).filter(Boolean);
     if (parts.length) onChange([...terms, ...parts.filter((p) => !terms.includes(p))]);
     setDraft("");
   };
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 py-2 transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15">
+    <div className={`flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15 ${big ? "py-2.5" : "py-2"}`}>
       {terms.map((t) => (
         <span key={t} className={`inline-flex items-center gap-1 rounded-full py-1 pr-1 pl-3 text-sm ${tone === "neg" ? "bg-ink/90 text-bg" : "bg-accent-soft text-accent"}`}>
           {tone === "neg" && <span aria-hidden>−</span>}{t}
@@ -113,7 +115,7 @@ function ChipInput({ terms, onChange, placeholder, tone, autoFocus }: { terms: s
         }}
         onBlur={() => draft.trim() && commit()}
         placeholder={placeholder}
-        className="min-w-[140px] flex-1 bg-transparent px-1.5 py-1 text-[15px] outline-none placeholder:text-ink-3"
+        className={`min-w-[140px] flex-1 bg-transparent px-1.5 py-1 outline-none placeholder:text-ink-3 ${big ? "text-base" : "text-[15px]"}`}
       />
     </div>
   );

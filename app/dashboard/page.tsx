@@ -80,7 +80,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
 
   // atualiza sozinha enquanto o robô busca, e também logo após criar uma busca (a 1ª rodada começa depois do redirecionamento)
   const anyRunning = searches.some((s) => s.last_status === "running" || (s.active === 1 && s.last_run_at == null && isFresh(s.created_at, 5 * 60_000)));
-  const title = current ? current.name : view === "board" ? "Candidaturas" : filter === "fav" ? "Vagas favoritas" : "Todas as vagas";
+  const title = current ? current.name : view === "board" ? "Minhas candidaturas" : filter === "fav" ? "Minhas candidaturas" : "Todas as vagas";
   const sources = current ? (JSON.parse(current.sources) as string[]) : [];
   const myRole = current ? (current.is_owner === false ? current.my_role ?? "viewer" : "owner") : null;
   const guide = view === "board" ? "board" : current?.is_owner === false ? "shared" : "list";
@@ -134,7 +134,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
                 <RunHistory runs={runs} />
               </>
             ) : (
-              <p className="mt-3 text-ink-2">{view === "board" ? `${counts.favs} ${counts.favs === 1 ? "vaga" : "vagas"} no quadro, de todas as suas buscas` : `${counts.total} vagas · ${counts.unseen} novas · ${counts.favs} favoritas`}</p>
+              <p className="mt-3 text-ink-2">{view === "board" ? `${counts.favs} ${counts.favs === 1 ? "vaga que você quer" : "vagas que você quer"}, de todas as suas buscas` : `${counts.total} vagas · ${counts.unseen} novas · ${counts.favs} na sua lista`}</p>
             )}
           </header>
 
@@ -143,16 +143,16 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
           <div className="mt-6 flex items-end justify-between gap-2 border-b border-line sm:mt-8">
             {view === "list" ? (
               <div className="-mb-px flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none] sm:gap-1 [&::-webkit-scrollbar]:hidden" role="tablist">
-                {([["all", "Todas"], ["new", "Novas"], ["fav", "Favoritas"], ...(nFiltered > 0 || filter === "filtered" ? [["filtered", `Filtradas · ${nFiltered}`]] : [])] as [string, string][]).map(([k, l]) => (
+                {([["all", "Todas"], ["new", "Novas"], ["fav", "Quero me candidatar"], ...(nFiltered > 0 || filter === "filtered" ? [["filtered", `Filtradas · ${nFiltered}`]] : [])] as [string, string][]).map(([k, l]) => (
                   <Link key={k} href={base({ f: k === "all" ? null : k })} role="tab" aria-selected={filter === k}
                     className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-sm font-medium transition sm:px-4 ${filter === k ? "border-accent text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>{l}</Link>
                 ))}
               </div>
             ) : (
-              <p className="pb-3 text-xs text-ink-3 sm:text-sm"><span className="hidden sm:inline">Arraste as vagas entre as etapas da candidatura.</span><span className="sm:hidden">Use o seletor de cada vaga para mover.</span></p>
+              <p className="pb-3 text-xs text-ink-3 sm:text-sm"><span className="hidden sm:inline">Arraste cada vaga conforme a candidatura avança.</span><span className="sm:hidden">Use o seletor de cada vaga para mover.</span></p>
             )}
             <div role="group" aria-label="Visualização" className="mb-2 inline-flex rounded-full border border-line bg-surface p-0.5 text-sm font-medium">
-              {([["list", "Lista", LayoutList], ["board", "Kanban", Columns3]] as const).map(([v, l, Icon]) => (
+              {([["list", "Lista", LayoutList], ["board", "Etapas", Columns3]] as const).map(([v, l, Icon]) => (
                 <Link key={v} href={viewHref(v)} aria-current={view === v} scroll={false}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 transition sm:px-3.5 sm:py-1.5 ${view === v ? "bg-ink text-bg" : "text-ink-3 hover:text-ink"}`}><Icon className="size-4" /><span className="hidden sm:inline">{l}</span><span className="sr-only sm:hidden">{l}</span></Link>
               ))}
@@ -175,7 +175,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
                     ))}
                   </div>
                   <span className="ml-1 shrink-0 text-xs text-ink-3">Compatibilidade</span>
-                  {([[null, "Todas"], ["top", "Top match (85+)"], ["good", "Boa ou mais (70+)"], ["none", "Sem nota"]] as const).map(([k, l]) => (
+                  {([[null, "Todas"], ["top", "Combina muito (85+)"], ["good", "Combina bem (70+)"], ["none", "Sem nota"]] as const).map(([k, l]) => (
                     <Link key={l} href={base({ c: k })} scroll={false} aria-current={fitF === k}
                       className={`shrink-0 rounded-full border px-3 py-1.5 whitespace-nowrap transition ${fitF === k ? "border-ok/50 bg-ok-soft font-medium text-ok" : "border-line bg-surface text-ink-3 hover:text-ink"}`}>{l}</Link>
                   ))}
@@ -203,12 +203,12 @@ function EmptyState({ hasSearches, current, filter, running }: { hasSearches: bo
   return (
     <div className="anim-rise grid place-items-center rounded-[28px] border border-dashed border-line bg-surface/50 px-6 py-20 text-center">
       <span className="mb-5 grid size-16 place-items-center rounded-3xl bg-accent-soft text-accent">{fav ? <Star className="size-7" /> : <RadarIcon className={`size-7 ${running ? "spin" : ""}`} />}</span>
-      <h2 className="font-display text-4xl">{fav ? "Nenhuma favorita ainda" : running ? "Varrendo o Google…" : hasSearches ? "Nada por aqui (ainda)" : "Seu radar está vazio"}</h2>
+      <h2 className="font-display text-4xl">{fav ? "Nenhuma vaga escolhida ainda" : running ? "Procurando vagas para você…" : hasSearches ? "Nada novo por aqui (ainda)" : "Vamos achar sua próxima vaga"}</h2>
       <p className="mt-2 max-w-md text-ink-2">
-        {fav ? "Toque na estrela de uma vaga: o robô busca recrutadores, lideranças e gente do time para você conhecer."
+        {fav ? "Gostou de uma vaga? Toque em “Quero me candidatar”. Ela vem para cá e a gente te ajuda em cada passo."
           : running ? "As primeiras vagas aparecem em instantes."
-          : hasSearches ? (current ? "O robô ainda não encontrou nada novo. Use “Rodar agora” ou aumente a janela de tempo." : "Selecione uma busca ou aguarde a próxima rodada do robô.")
-          : "Crie sua primeira busca personalizada. O robô cuida do resto, na frequência que você escolher."}
+          : hasSearches ? (current ? "Ainda não apareceu nada novo. Toque em “Procurar agora” ou peça ajuda à Nina para ampliar a busca." : "Escolha uma busca no menu ou aguarde: a gente avisa quando chegar vaga nova.")
+          : "Diga qual cargo você procura e onde. A gente procura todo dia e te avisa por e-mail."}
       </p>
       {!hasSearches && <NewSearchButton />}
     </div>

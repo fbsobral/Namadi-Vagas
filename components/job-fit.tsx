@@ -94,7 +94,7 @@ export function JobFit({ jobId, cvs, cvId, initial }: { jobId: string; cvs: CvOp
             <ScoreRing value={fit.score} size={84} suffix="%" />
             <div className="min-w-0">
               {fit.score >= 85
-                ? <span className="inline-flex items-center gap-1 rounded-full bg-ok px-2.5 py-1 text-[11px] font-bold tracking-wide text-white uppercase"><Star className="size-3 fill-current" /> Top match</span>
+                ? <span className="inline-flex items-center gap-1 rounded-full bg-ok px-2.5 py-1 text-[11px] font-bold tracking-wide text-white uppercase"><Star className="size-3 fill-current" /> Combina muito</span>
                 : <p className="text-sm font-semibold">{fitLabel(fit.score)}</p>}
               {fit.verdict ? <p className="mt-1.5 text-sm text-ink-2">{fit.verdict}</p> : <p className="mt-1.5 text-xs text-ink-3">checagem rápida</p>}
             </div>
